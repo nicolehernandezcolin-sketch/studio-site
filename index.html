@@ -3,64 +3,46 @@
 <head>
 <meta charset="utf-8">
 <title>Nicole Hernandez web design</title>
-<meta name="claude:search" content="A web design portfolio you walk through in 3D. Scrolling moves you through a line of doors, each standing in its own landscape and opening onto a real website that loads inside the page. Visitors design their own door with their business name, sky and shape, then send an inquiry. Clay forest, sunny market, glowing flowers, night sea and neon planets.">
-<meta name="description" content="Nicole Hernandez designs and builds immersive websites for businesses that want to be remembered. Walk through five of them, then start yours.">
+<meta name="claude:search" content="A web design portfolio set in a grand 3D library with stained glass windows and a glass dome. Four doors lead to separate pages: work, services, process and an inquiry form. Each project is a large book that comes off its stand, opens and flips its pages to show the real website.">
+<meta name="description" content="Nicole Hernandez designs and builds immersive websites for businesses that want to be remembered. Step into the library and open a book.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#12362c">
+<meta name="theme-color" content="#1a0d26">
 <meta property="og:title" content="Websites people walk into">
-<meta property="og:description" content="Immersive website design by Nicole Hernandez. Walk through five sites, then start yours.">
+<meta property="og:description" content="Immersive website design by Nicole Hernandez. Step into the library and open a book.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://studio.nicolehernandez.co/">
 <meta property="og:image" content="https://studio.nicolehernandez.co/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://studio.nicolehernandez.co/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314102a'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a0d26'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;600&family=Elsie+Swash+Caps:wght@900&family=Bagel+Fat+One&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Pinyon+Script&family=Unbounded:wght@900&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;600&family=Elsie+Swash+Caps:wght@900&family=Bagel+Fat+One&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Pinyon+Script&family=Unbounded:wght@900&display=swap">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <a class="skip" href="#start">Skip to the inquiry form</a>
 <canvas id="world" aria-hidden="true"></canvas>
 
 <header>
-  <a class="me" href="#top">Nicole Hernandez</a>
-  <nav aria-label="Main"><a href="#work">Work</a><a href="#build">What I build</a><a href="#how">How it goes</a><a class="go" href="#start">Start a project</a></nav>
+  <a class="me" href="#home">Nicole Hernandez</a>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#services">What I build</a><a href="#process">How it goes</a><a class="go" href="#start">Start a project</a></nav>
 </header>
+<nav id="trail" aria-label="You are here"></nav>
+<nav id="doors" aria-label="Choose one"></nav>
+<div id="turn"><button type="button" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="count" aria-live="polite"></span><button type="button" id="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<main id="page" tabindex="-1"></main>
 
-<main id="top">
-  <section class="hero" id="hero">
-    <div class="say">
-      <h1>Websites people walk into</h1>
-      <p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Every door here opens onto a real one. Go in and look around.</p>
-      <p class="acts"><button type="button" class="btn" data-enter="0">Open the first door</button><a class="btn line" href="#start">Start a project</a></p>
-    </div>
-    <img class="still" src="img/pixie-m.webp" alt="" width="800" height="1600">
-  </section>
+<div id="visit" role="dialog" aria-modal="true" aria-labelledby="visit-name" inert>
+  <div class="bar"><button type="button" id="visit-back">Back to the library</button><b id="visit-name"></b><span><a id="visit-out" target="_blank" rel="noopener">New tab</a><button type="button" id="visit-like">I want one like this</button></span></div>
+  <div id="win"></div>
+</div>
+<div id="veil" aria-hidden="true"></div>
 
-  <div id="work"></div>
-
-  <section class="build" id="build">
-    <h2>What I build</h2>
-    <div class="arches" id="arches"></div>
-  </section>
-
-  <section class="how" id="how">
-    <h2>How it goes</h2>
-    <ol>
-      <li><svg viewBox="0 0 120 170" aria-hidden="true"><path class="f" d="M10 165V60a50 50 0 0 1 100 0v105z"/><path class="d" d="M20 165V60a40 40 0 0 1 80 0v105z"/><circle cx="86" cy="104" r="5"/></svg>
-        <div><h3>You tell me about the business</h3><p>Who walks in, what they buy, and how you want them to feel. A few honest lines in the form is plenty to start.</p></div></li>
-      <li><svg viewBox="0 0 120 170" aria-hidden="true"><path class="f" d="M10 165V60a50 50 0 0 1 100 0v105z"/><path class="g" d="M20 165V60a40 40 0 0 1 80 0v105z"/><path class="d" d="M20 165V60c0-18 24-34 46-26v139z"/><circle cx="56" cy="106" r="5"/></svg>
-        <div><h3>You walk through a first scene</h3><p>I build one real, moving piece of your site early, so you react to something you can touch instead of a flat mock-up.</p></div></li>
-      <li><svg viewBox="0 0 120 170" aria-hidden="true"><path class="f" d="M10 165V60a50 50 0 0 1 100 0v105z"/><path class="g" d="M20 165V60a40 40 0 0 1 80 0v105z"/><path class="d" d="M20 165V60c0-14 6-26 14-32v142z"/></svg>
-        <div><h3>We open the doors</h3><p>I finish the rest, check it on phones and computers, connect your orders, tickets or inquiries, and put it live.</p></div></li>
-    </ol>
-  </section>
-
-  <section class="start" id="start">
-    <div class="door"><i class="knob" aria-hidden="true"></i>
+<template id="t-start">
+  <section class="start"><div class="door"><i class="knob" aria-hidden="true"></i>
     <form id="form" novalidate aria-labelledby="ask">
-      <div class="pitch"><h2 id="ask">Work with me</h2><p>Tell me about your business and what you'd love people to feel.</p></div>
+      <div class="pitch"><h1 id="ask">Work with me</h1><p>Tell me about your business and what you'd love people to feel.</p></div>
       <div class="field"><label for="biz">Business name</label><input id="biz" name="business" autocomplete="organization" maxlength="60" required></div>
       <div class="pair">
         <div class="field"><label for="who">Your name</label><input id="who" name="name" autocomplete="name" maxlength="80" required></div>
@@ -76,18 +58,12 @@
       <p class="direct">Or write to <a href="mailto:inquiries@nicolehernandez.co">inquiries@nicolehernandez.co</a></p>
     </form></div>
   </section>
-</main>
-<footer><p>Nicole Hernandez, San Diego</p><p><a href="mailto:inquiries@nicolehernandez.co">inquiries@nicolehernandez.co</a></p></footer>
-
-<nav class="rail" id="rail" aria-label="Projects"></nav>
-<div id="visit" role="dialog" aria-modal="true" aria-labelledby="visit-name" inert>
-  <div class="bar"><button type="button" id="visit-back">Back to the doors</button><b id="visit-name"></b><span><a id="visit-out" target="_blank" rel="noopener">New tab</a><button type="button" id="visit-like">I want one like this</button></span></div>
-</div>
-<script src="projects.js?v=6"></script>
-<script src="site.js?v=6"></script>
+</template>
+<noscript><p style="color:#fff;padding:120px 24px">This site needs JavaScript. Write to inquiries@nicolehernandez.co and I'll get back to you.</p></noscript>
+<script src="projects.js?v=7"></script>
 <script src="three.min.js"></script>
-<script src="worlds.js?v=6"></script>
-<script src="world.js?v=6"></script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="books.js?v=7"></script>
+<script src="library.js?v=7"></script>
+<script src="site.js?v=7"></script>
 </body>
 </html>
