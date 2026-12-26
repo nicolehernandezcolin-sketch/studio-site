@@ -33,10 +33,23 @@ const BUILDS = [
     more: 'A single idea, carried all the way through: a vintage TV that changes channels, a contact form that is really a letter.' }
 ];
 const STEPS = [
-  { name: 'You tell me about the business', text: 'Who walks in, what they buy, and how you want them to feel. A few honest lines in the form is plenty to start.' },
+  { name: 'You fill in your library card', text: "It covers the basics: who you are, what you do, and what you'd like to build. A few honest lines is plenty." },
+  { name: 'We have a discovery call', text: 'This is the deeper conversation, where I get to know your brand before I design anything.' },
+  { name: 'I put your brand on paper', text: 'I study everything you shared and turn it into one clear picture of your brand: the mission, the objectives, the colors, the imagery and the design choices. You tell me what feels right and what feels off.' },
   { name: 'You walk through a first scene', text: 'I build one real, moving piece of your site early, so you react to something you can touch instead of a flat mock-up.' },
   { name: 'We open the doors', text: 'I finish the rest, check it on phones and computers, connect your orders, tickets or inquiries, and put it live.' }
 ];
+// What the discovery call covers, and the choices for the stained glass window a visitor can make on that page.
+const TALK = [
+  ['Your brand', 'Your story, your personality, and what people should remember about you.'],
+  ['Your mission', 'Why you do this, and who you do it for.'],
+  ['Your objectives', 'What the website needs to do for the business.'],
+  ['Your inspiration', 'The colors, imagery, elements and design choices you keep coming back to.']
+];
+const LOOKS = {
+  imagery: [['sun', 'Sunburst'], ['rose', 'Flower'], ['moon', 'Moon and sea'], ['star', 'Starlight']],
+  colors: [['Citrus grove', '#0f4a3c', '#f0752c', '#ffd45e', '#3f9c5a', '#fff0b8'], ['Berry garden', '#4a1238', '#d9356e', '#ffb3c0', '#8a3fb0', '#ffe3a0'], ['Deep sea', '#10295c', '#2b7fd0', '#a4e3ee', '#22a39c', '#ffd9a8'], ['Velvet night', '#24124f', '#7a3fd8', '#e6b8ff', '#e0528f', '#ffc95c']]
+};
 
 // The doors in the entrance hall, each with stained glass of its own.
 const HALL = [

@@ -6,34 +6,62 @@
   if (!LIB) root.classList.add('flat');
   const pic = (id, alt = '') => `<picture><source media="(max-width:700px)" srcset="img/${id}-m.webp?v=3"><img src="img/${id}-d.webp?v=3" alt="${alt}" width="1600" height="1000"></picture>`;
   const project = id => PROJECTS.find(p => p.id === id);
+  const stage = i => `<h2>${STEPS[i].name}</h2><p>${STEPS[i].text}</p>`;
   const book = (left, right, cls = '') => `<section class="book ${cls}"><div class="leaf l">${left}</div><div class="leaf r">${right}</div></section>`;
 
+  // ── a real site running in a frame: it wakes when someone points at it, and one runs at a time ──
+  const touch = !matchMedia('(hover: hover)').matches; let awake = null;
+  const live = id => `<div class="live-site" data-live="${id}">${pic(id, project(id).name + ' website')}<button type="button" class="wake">Try it live</button></div>`;
+  const sleep = () => { if (!awake) return; awake.watch.disconnect(); awake.frame.remove(); awake.el.classList.remove('awake', 'ready'); awake = null; window.LIBRARY?.rest(false); };
+  function wake(el) {
+    if (!el || awake?.el === el) return; sleep(); const p = project(el.dataset.live), f = document.createElement('iframe'); f.title = p.name + ' website'; f.allow = 'fullscreen';
+    const size = () => { const w = el.clientWidth, h = el.clientHeight, W = w < 520 ? Math.max(w, 390) : Math.max(w, 1180), k = w / W; f.style.cssText = `width:${W}px;height:${Math.ceil(h / k)}px;transform:scale(${k})`; }, watch = new ResizeObserver(size);
+    awake = { el, frame: f, watch }; el.classList.add('awake'); f.onload = () => setTimeout(() => f.isConnected && el.classList.add('ready'), p.wait || 400); f.src = p.url; el.append(f); size(); watch.observe(el); window.LIBRARY?.rest(true);
+  }
+  function wireLive() {
+    page.querySelectorAll('.live-site').forEach(el => { let soon; el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') soon = setTimeout(() => wake(el), 160); }); el.addEventListener('pointerleave', () => clearTimeout(soon)); el.querySelector('.wake').onclick = () => wake(el); });
+    const T = [...page.querySelectorAll('.tome')]; let soon = 0; if (!T.length) return;
+    const open = (t, first) => { if (t.classList.contains('open')) return; T.forEach(o => { const on = o === t; o.classList.toggle('open', on); o.querySelector('.spine').setAttribute('aria-expanded', on); o.querySelector('.spread').inert = !on; }); sleep(); clearTimeout(soon); if (!touch) soon = setTimeout(() => t.isConnected && t.classList.contains('open') && wake(t.querySelector('.live-site')), first ? 1200 : 650); };
+    T.forEach(t => { const s = t.querySelector('.spine'); let h; s.onclick = () => open(t); s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') h = setTimeout(() => open(t), 140); }); s.addEventListener('pointerleave', () => clearTimeout(h)); }); open(T[0], true);
+  }
+
+  // the stained glass window a visitor makes on How it goes, painted by the same hand as the library's own
+  function wireLook() {
+    const pane = $('pane'), pick = k => LOOKS[k][page.querySelector(`[name=${k}]:checked`).value];
+    const draw = () => { const m = pick('imagery'), c = pick('colors'), g = LIB.glass(m[0], c.slice(1)); pane.setAttribute('aria-label', `A stained glass window: ${m[1]}, in ${c[0]} colors`); const old = [...pane.children]; pane.append(g); requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('in'))); setTimeout(() => old.forEach(e => e.remove()), 700); };
+    page.querySelectorAll('.look input').forEach(i => i.onchange = draw); draw();
+    $('keep-look').onclick = () => { const line = `What draws me in: ${pick('imagery')[1].toLowerCase()} imagery, ${pick('colors')[0].toLowerCase()} colors.`; draft.message = [line, (draft.message || '').replace(/^What draws me in:.*\n*/, '')].filter(Boolean).join('\n'); location.hash = 'start'; };
+  }
+
   const PAGES = {
-    home: { room: 'hall', html: () => `<section class="welcome"><h1>Websites people walk into</h1><p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Pick a door.</p></section>` },
-    work: { name: 'Work', room: 'work', html: () => `<section class="welcome"><h1>The work</h1><p>Every book here holds a real website. Pick one and it opens.</p></section>` },
-    services: { name: 'What I build', room: 'read', html: () => book(
-      `<h1>What I build</h1><ol class="contents">${BUILDS.map(b => `<li><a href="#${b.id}" data-see="${b.see}"><b>${b.name}</b><span>${b.text}</span></a></li>`).join('')}</ol>`,
-      `<div class="plate" id="plate">${pic(BUILDS[0].see)}</div>`, 'index') },
-    process: { name: 'How it goes', room: 'read', html: () => book(
-      `<h1>How it goes</h1><h2>${STEPS[0].name}</h2><p>${STEPS[0].text}</p>`,
-      STEPS.slice(1).map(s => `<h2>${s.name}</h2><p>${s.text}</p>`).join('') + `<p class="acts"><a class="btn" href="#start">Start a project</a></p>`, 'steps') },
+    home: { room: 'hall', html: () => `<section class="welcome"><h1>Websites people walk into</h1><p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Pick a door.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
+    work: { name: 'Work', room: 'work', html: () => `<section class="welcome"><h1>The work</h1><p>Every book here holds a real website. Pick one and it opens.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
+    services: { name: 'What I build', room: 'read', html: () => `<section class="shelf"><h1>What I build</h1><p>Four kinds of websites, each with a real one inside. Open a book and play with it.</p>
+      <div class="tomes">${BUILDS.map((b, i) => { const p = project(b.see); return `<article class="tome" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><button type="button" class="spine" aria-expanded="false" aria-controls="tome-${i}"><img src="img/${p.id}-m.webp?v=3" alt=""><span>${b.name}</span></button>
+        <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a><a class="on" href="#${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
+    process: { name: 'How it goes', room: 'read', html: () => `<div class="flow">${book(
+      `<h1>How it goes</h1>${stage(0)}<div class="mini lib" aria-hidden="true"><b>Library card</b><i class="hole"></i><p>Your name</p><p>Your business</p><p>Your ideas</p></div>`, `${stage(1)}<dl class="talk">${TALK.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`, 'steps')}
+      ${LIB ? `<section class="book look"><div class="leaf l"><h2>What draws you in?</h2><p>On the call we talk about the colors and imagery that inspire you. Try a few here and watch the window change.</p>
+        ${[['imagery', 'Imagery'], ['colors', 'Colors']].map(([k, n]) => `<fieldset><legend>${n}</legend>${LOOKS[k].map((o, i) => `<label class="pick"><input type="radio" name="${k}" value="${i}"${i === 1 ? ' checked' : ''}>${k === 'colors' ? `<i>${o.slice(2, 6).map(c => `<b style="background:${c}"></b>`).join('')}</i>` : ''}<span>${k === 'colors' ? o[0] : o[1]}</span></label>`).join('')}</fieldset>`).join('')}
+        <p class="acts"><button type="button" class="btn" id="keep-look">Add this to my card</button></p></div><div class="leaf r"><div class="pane" id="pane" role="img"></div></div></section>` : ''}
+      ${book(stage(2) + stage(3), `${stage(4)}<p class="acts"><a class="btn" href="#start">Start a project</a></p>`, 'steps last')}</div>` },
     start: { name: 'Start a project', room: 'read', html: () => $('t-start').innerHTML }
   };
   PROJECTS.forEach((p, i) => PAGES[p.id] = { name: p.name, up: 'work', room: 'work', at: i, html: () => {
     const n = PROJECTS[(i + 1) % PROJECTS.length];
-    return `<section class="card" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><p class="k">${p.kind}</p><h1 style='font:${p.font}'>${p.name}</h1><p class="t">${p.text}</p>
+    return `<section class="card" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><p class="k">${p.kind}</p><h1 style='font:${p.font}'>${p.name}</h1><p class="t">${p.text}</p>${LIB && !touch ? '<p class="try">The site is live on the pages. Go ahead and play with it.</p>' : ''}
       <div class="flatpic">${pic(p.id, p.name + ' website')}</div>
       <p class="acts"><button type="button" class="in" data-enter="${p.id}">Go in and look around</button><a class="on" href="#${n.id}">Next book</a></p></section>`; } });
   BUILDS.forEach((b, i) => PAGES[b.id] = { name: b.name, up: 'services', room: 'read', html: () => {
     const p = project(b.see), n = BUILDS[(i + 1) % BUILDS.length];
     return book(`<h1>${b.name}</h1><p class="lead">${b.text}</p><p>${b.more}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a></p><p class="turnpage"><a href="#services">Contents</a><a href="#${n.id}">Next: ${n.name}</a></p>`,
-      `<a class="plate" href="#${p.id}">${pic(p.id)}<span>See it in ${p.name}</span></a>`); } });
+      `${live(p.id)}<p class="see"><a href="#${p.id}">Open the ${p.name} book</a></p>`, 'one'); } });
 
   // ── moving between pages: a short glide inside one room, a fade between rooms. Never a trip through everything. ──
   const visit = $('visit'), win = $('win'), veil = $('veil'), doors = $('doors'); let now = null, need = '', token = 0; const draft = {};
   const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms)), doorsOf = k => k === 'home' ? HALL : k === 'work' ? PROJECTS : [];
   function draw(k) {
-    const p = PAGES[k], list = doorsOf(k), up = p.up && PAGES[p.up];
+    sleep(); const p = PAGES[k], list = doorsOf(k), up = p.up && PAGES[p.up];
     page.innerHTML = p.html(); page.className = 'r-' + p.room; scrollTo(0, 0);
     root.dataset.room = p.room; root.classList.toggle('pick', !!list.length);
     document.title = (p.name ? p.name + ', ' : '') + 'Nicole Hernandez web design';
@@ -41,11 +69,11 @@
     document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('data-on', [k, p.up].includes(a.hash.slice(1))));
     doors.innerHTML = list.map(d => `<a href="#${d.id}">${LIB || list === HALL ? '' : `<img src="img/${d.id}-m.webp?v=3" alt="">`}<span>${d.name}</span></a>`).join('');
     if (k === 'start') wire();
-    if (k === 'services') page.querySelectorAll('[data-see]').forEach(a => a.onpointerenter = a.onfocus = () => { const w = $('plate'); if (w.dataset.id !== a.dataset.see) { w.dataset.id = a.dataset.see; w.innerHTML = pic(a.dataset.see); } });
+    wireLive(); if ($('pane')) wireLook();
   }
   async function go(k, first) {
     if (!PAGES[k]) k = 'home'; if (k === now) return;
-    visit.classList.remove('peek'); const mine = ++token, was = now, a = PAGES[was], b = PAGES[k]; now = k; menu(false); if ($('visit').classList.contains('open')) leave();
+    visit.classList.remove('peek'); visit.inert = true; LIB?.rest(false); const mine = ++token, was = now, a = PAGES[was], b = PAGES[k]; now = k; menu(false); if (loaded && loaded !== k) { loaded = ''; win.replaceChildren(); } if ($('visit').classList.contains('open')) leave();
     if (first) { draw(k); LIB?.pose(k, true); }
     else if (LIB && a.room === 'work' && b.room === 'work' && !root.classList.contains('faded')) { page.classList.add('away'); doors.innerHTML = ''; LIB.pose(k); await wait(420); if (mine !== token) return; draw(k); }
     else {
@@ -86,7 +114,7 @@
   }
   // the site runs on the open pages, then grows out of them to fill the screen
   if (LIB) LIB.onspread = r => {
-    if (visit.classList.contains('open')) return; const on = !!r && loaded === now; visit.classList.toggle('peek', on); if (!on) return;
+    if (visit.classList.contains('open')) return; const on = !!r && loaded === now; if (visit.classList.contains('peek') !== on) { visit.classList.toggle('peek', on); visit.inert = !(on && !touch); LIB.rest(on); } if (!on) return;
     const w = innerWidth, h = innerHeight - 60, k = Math.max(r.w / w, r.h / h), x = r.x + (r.w - w * k) / 2, cx = (w * k - r.w) / 2 / k, cy = (h * k - r.h) / k;
     win.style.cssText = win.style.cssText.replace(/(transform|clip-path):[^;]*;?/g, '') + `transform:translate(${x.toFixed(2)}px,${r.y.toFixed(2)}px) scale(${k.toFixed(5)});clip-path:inset(0 ${cx.toFixed(1)}px ${Math.max(0, cy).toFixed(1)}px ${cx.toFixed(1)}px)`;
   };
@@ -97,11 +125,18 @@
   $('visit-back').onclick = shut; $('visit-like').onclick = () => { shut(); setTimeout(() => location.hash = 'start', 80); };
   if (history.state?.visit) history.replaceState(null, '');
 
-  // ── the inquiry form ──
+  // ── the inquiry form is a library card; sending it stamps the card and gives the visitor their own ──
+  const today = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  function member(d, no) {
+    page.innerHTML = $('t-member').innerHTML; const put = (k, v) => { page.querySelector(`[data-k=${k}]`).textContent = v; };
+    put('name', d.name); put('business', d.business); put('need', d.need); put('date', today()); put('stamp', today()); put('no', no ? 'No. ' + no : ''); put('hi', `Thank you, ${d.name.split(' ')[0]}. Your card is ready.`); put('mail', d.email);
+    scrollTo(0, 0); page.focus({ preventScroll: true });
+  }
   function wire() {
+    page.querySelector('[data-k=today]').textContent = today();
     const form = $('form'), status = $('status'), send = $('send'), keep = ['business', 'name', 'email', 'need', 'message'];
     if (need) { draft.need = need; need = ''; } keep.forEach(k => { if (draft[k]) form.elements[k].value = draft[k]; });
-    form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); keep.forEach(k => draft[k] = form.elements[k].value); });
+    form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); status.textContent = ''; keep.forEach(k => draft[k] = form.elements[k].value); });
     const body = d => `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\n\n${d.message}`;
     form.addEventListener('submit', async e => {
       e.preventDefault(); $('plan-b').hidden = true;
@@ -110,7 +145,7 @@
       const d = Object.fromEntries(new FormData(form)); send.disabled = true; status.textContent = 'Sending…';
       try {
         const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(12000) }), out = await r.json(); if (!r.ok || !out.ok) throw 0;
-        status.textContent = `Thank you, ${d.name.split(' ')[0]}. Your inquiry is in my inbox and I'll write back to ${d.email}.`; form.elements.message.value = draft.message = '';
+        draft.message = ''; member(d, out.card);
       } catch {
         $('mailto').href = `mailto:${INBOX}?subject=${encodeURIComponent('Website inquiry from ' + d.business)}&body=${encodeURIComponent(body(d))}`;
         $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body(d)); status.textContent = `Copied. Paste it into an email to ${INBOX}.`; } catch { status.textContent = `Couldn't copy it here. Please write to ${INBOX}.`; } };

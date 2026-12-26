@@ -13,6 +13,7 @@ window.BOOKS = (T, kit) => {
   for (let i = 0; i <= PROJECTS.length; i++) { const o = new T.Mesh(box, gold); o.scale.set(.05, .86, .06); o.position.set((i - PROJECTS.length / 2) * GAP, .63, Z + .46); stand.add(o); }
   for (const s of [-1, 1]) { const o = new T.Mesh(new T.LatheGeometry([[.3, 0], [.3, .08], [.12, .16], [.08, .5], [.16, .62], [.08, .74], [.1, 1], [.26, 1.12], [.3, 1.2], [0, 1.2]].map(p => new T.Vector2(...p)), 28), gold); o.position.set(s * (L / 2 + .55), 0, Z - .2); const f = new T.Mesh(new T.SphereGeometry(.17, 20, 14), new T.MeshBasicMaterial({ color: '#ffe3a6', toneMapped: false })); f.position.set(o.position.x, 1.4, Z - .2); const h = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: '#ffae55', transparent: true, opacity: .8, depthWrite: false, blending: T.AdditiveBlending })); h.position.copy(f.position); h.scale.setScalar(3); stand.add(o, f); group.add(h); }
   group.add(stand);
+  for (const x of [-1.6, 1.6]) { const o = new T.PointLight('#ffd9a0', 11, 7, 1.5); o.position.set(x, 3.4, Z + 2.6); group.add(o); }
 
   // ── paper ──
   const paperTex = canvas(256, 314, (x, w, h) => { x.fillStyle = '#fff3da'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d9a550'; x.lineWidth = 3; x.strokeRect(16, 16, w - 32, h - 32); x.fillStyle = 'rgba(80,35,60,.4)'; for (let y = 104; y < h - 34; y += 13) x.fillRect(32, y, w - 64 - (y * 7 % 40), 4); x.fillStyle = '#a8324c'; x.beginPath(); x.arc(w / 2, 62, 24, 0, 7); x.fill(); x.fillStyle = '#f0b850'; x.beginPath(); x.arc(w / 2, 62, 14, 0, 7); x.fill(); });
@@ -36,7 +37,7 @@ window.BOOKS = (T, kit) => {
     });
     const art = paint(), sM = std('#fff', { map: art.spine, roughness: .5 }), cM = std('#fff', { map: art.cover, roughness: .5 }), plain = std(bg, { roughness: .6 });
     document.fonts?.load(p.font.replace('1em', '90px'), p.name).then(() => { const a = paint(); sM.map = a.spine; cM.map = a.cover; }).catch(() => {});
-    const mesh = (g, m, to = o) => { const k = new T.Mesh(g, m); to.add(k); return k; };
+    const mesh = (g, m, to = o) => { const k = new T.Mesh(g, m); k.castShadow = k.receiveShadow = !m.isMeshBasicMaterial; to.add(k); return k; };
     const H2 = PH + .2, W2 = PW + .1;
     // resting state in its own frame: spine along x = 0, front cover toward +z
     const backC = mesh(box, plain); backC.scale.set(W2, H2, .05); backC.position.set(W2 / 2, 0, 0);
@@ -45,7 +46,7 @@ window.BOOKS = (T, kit) => {
     const right = mesh(box, edge), left = mesh(box, edge, front);
     const shot = new T.MeshBasicMaterial({ color: '#fff3da', toneMapped: false }), shotL = shot.clone(); // the website's picture, half on each page
     loader.load(`img/${p.id}-d.webp?v=3`, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; for (const [m, u] of [[shotL, 0], [shot, .5]]) { const k = t.clone(); k.repeat.set(.5, Math.min(1, 1.6 / (SW * 2 / SH))); k.offset.set(u, 1 - k.repeat.y); k.needsUpdate = true; m.map = k; m.color.set('#fff'); m.needsUpdate = true; } });
-    const margin = new T.MeshBasicMaterial({ map: marginTex, toneMapped: false }), rPage = mesh(plane, margin), lPage = mesh(plane, margin); rPage.scale.set(PW, PH, 1); lPage.scale.set(-PW, PH, 1); lPage.material = margin.clone(); lPage.material.side = T.BackSide;
+    const margin = new T.MeshBasicMaterial({ map: marginTex, toneMapped: false }), rPage = mesh(plane, margin), lPage = mesh(plane, margin); rPage.scale.set(PW, PH, 1); lPage.scale.set(-PW, PH, 1);
     const rTop = mesh(plane, shot); rTop.scale.set(SW, SH, 1);
     const lTop = mesh(plane, shotL); lTop.scale.set(SW, SH, 1);
     const flips = []; for (let k = 0; k < FLIPS; k++) { const g = new T.PlaneGeometry(PW, PH * .985, SEG, 1), f = new T.Group(); f.add(new T.Mesh(g, sheetF), new T.Mesh(g, sheetB)); f.userData.g = g; o.add(f); flips.push(f); }
