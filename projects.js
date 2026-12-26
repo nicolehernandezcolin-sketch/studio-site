@@ -1,15 +1,16 @@
 // The five doors. Edit words, links and order here. `font` and `panel` come from each site's own look.
 // Pictures are img/<id>-d.webp (computer, 1600x1000) and img/<id>-m.webp (phone, 800x1600).
+// The real site runs live behind each door; the pictures stand in until it has loaded (`wait` = extra ms to hide a site's own loading screen).
 // The landscape around each door lives in worlds.js under the same id.
 const PROJECTS = [
   { id: 'pixie', name: 'Pixie Clay Charms', kind: 'Shop concept', shape: 'Arch', font: '900 1em "Elsie Swash Caps"', panel: ['#0b322c', '#fff5da', '#ffcf6b'],
     text: 'A shop set inside a 3D clay forest. Wake the flowers, pick up a charm and turn it around, then string your own bracelet.',
     url: 'https://nicolehernandezcolin-sketch.github.io/pixie-clay-charms/' },
-  { id: 'flea', name: 'Black Biz Flea Market', kind: 'Event concept', shape: 'Square', font: '400 1em "Great Vibes"', panel: ['#ffffff', '#1b1b2b', '#ffd400'],
-    text: 'A market you can walk before you go. Steer a shopper past the stalls, step inside each one and collect stamps in a market passport.',
+  { id: 'flea', name: 'Black Biz Flea Market', kind: 'Event concept', shape: 'Square', sign: 'BLACK BIZ FLEA MARKET', font: '400 1em "Bagel Fat One"', panel: ['#ffe45c', '#1d1a2b', '#ff8fc4'],
+    text: 'A San Diego market that keeps going between market days. Meet the vendors, get tickets, then walk the booths, spin the wheel and play DJ.',
     url: 'https://nicolehernandezcolin-sketch.github.io/blackbizflea-site/' },
-  { id: 'samsara', name: 'Samsara Studio', kind: 'Agency concept', shape: 'Round', font: '500 1em "Cormorant Garamond"', panel: ['#0b0912', '#f2ece2', '#e8b77c'],
-    text: 'A creative agency portfolio with no pages to scroll. Every project is a glowing flower on a slowly turning wheel.',
+  { id: 'samsara', name: 'Samsara Studio', kind: 'Agency concept', shape: 'Round', font: 'italic 500 1em "Bodoni Moda"', wait: 2600, panel: ['#1a0608', '#fbeeea', '#ff8f86'],
+    text: 'A studio that makes art for sets, museums and the body. Every page is a flower made of lips, and each one opens into a room of its own.',
     url: 'https://nicolehernandezcolin-sketch.github.io/samsara-studio/' },
   { id: 'music', name: 'Nicole Hernandez', kind: 'Live artist site', shape: 'Square', font: '400 1em "Pinyon Script"', panel: ['#fbf3e0', '#143c9c', '#c9dcff'],
     text: 'An artist site that feels like a late night by the sea. Videos play on a vintage TV with a dial that changes channels, and the contact form is a letter.',

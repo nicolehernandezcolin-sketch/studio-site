@@ -2,7 +2,7 @@
 {
   const T = window.THREE, root = document.documentElement, cv = document.getElementById('world');
   let gl = null;
-  try { if (T && !matchMedia('(prefers-reduced-motion: reduce)').matches) gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch {}
+  try { if (T && !matchMedia('(prefers-reduced-motion: reduce)').matches) gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch {}
   if (gl) {
     root.classList.add('live');
     window.dispatchEvent(new Event('yours'));
@@ -43,7 +43,9 @@
     const skyTex = c => { const t = K.canvas(8, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(.3, c[0]); g.addColorStop(.66, c[1]); g.addColorStop(.93, c[2]); x.fillStyle = g; x.fillRect(0, 0, w, h); }); t.repeat.set(1 / 60, 1 / 17); t.offset.set(.5, 1 / 17); return t; };
 
     // ── rooms: a painted sky with a doorway cut in it, a landscape in front ──
-    const loader = new T.TextureLoader(), plane = G.plane;
+    const plane = G.plane;
+    // the picture behind a door is a hole in this canvas: the real site runs underneath it (site.js)
+    const hole = () => new T.MeshBasicMaterial({ color: '#000', transparent: true, fog: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.ZeroFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor });
     function build(p, i) {
       const g = new T.Group(), z = -i * GAP, w = p.id === 'yours' ? K.yours(p) : K[p.id]; g.position.z = z;
       const floor = put(g, plane, clay(w.ground, { roughness: .9, transparent: !!w.mirror, opacity: w.mirror || 1 }), 0, 0, GAP / 2 + 2, 70, GAP + 4, 1); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
@@ -58,6 +60,7 @@
       put(hinge, solid(outline(p.shape, -.03), .1, .02), wood, hx);
       if (round || p.shape === 'Arch') { const k = .76, o = put(hinge, solid(outline(p.shape, -.03), .04, .02), deep, hx, round ? 2.02 * (1 - k) : .32, .1, k, round ? k : .84, 1); if (w.neon) put(hinge, new T.ShapeGeometry(ring(p.shape, -.03, -.055), 40), lit(w.neon, { fog: false }), hx, o.position.y, .17, k, round ? k : .84, 1); }
       else for (const [px, py, sx, sy] of [[-.5, 1, .78, 1.35], [.5, 1, .78, 1.35], [-.5, 2.85, .78, 1.7], [.5, 2.85, .78, 1.7]]) put(hinge, G.box, deep, hx + px, py, .13, sx, sy, .05);
+      w.leafArt?.(hinge, hx);
       put(hinge, G.ball, clay(w.knob, { roughness: .25, metalness: .2 }), hx * 2 - .24, 1.95, .26, .1); g.add(hinge);
 
       const props = new T.Group(); w.make(props); g.add(props); if (innerWidth < 700 && !['pixie', 'yours'].includes(p.id)) props.children.forEach(o => { if (o.isGroup) { o.position.x *= .7; o.scale.multiplyScalar(.78); } }); // bring things into a narrow view
@@ -68,33 +71,25 @@
       const signM = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }); const board = new T.Mesh(plane, signM); board.position.set(0, p.id === 'samsara' || p.shape === 'Round' ? 5.15 : 5.02, .5); board.renderOrder = 3; g.add(board);
       const spill = new T.Mesh(plane, new T.MeshBasicMaterial({ map: spillTex, color: w.glow, transparent: true, depthWrite: false, opacity: 0, blending: T.AdditiveBlending, fog: false })); spill.rotation.x = -Math.PI / 2; spill.position.set(0, .03, 3.6); spill.scale.set(8.4, 7, 1); g.add(spill);
       const lamp = new T.PointLight(w.glow, 0, 11, 1.6); lamp.position.set(.5, 2.2, .05); g.add(lamp);
-      const pic = new T.Mesh(plane, new T.MeshBasicMaterial({ transparent: true, fog: false, color: p.id === 'yours' ? '#fff3c9' : '#fff' })); scene.add(g, pic);
+      const pic = new T.Mesh(plane, p.id === 'yours' ? new T.MeshBasicMaterial({ transparent: true, fog: false, color: '#fff3c9' }) : hole()); scene.add(g, pic);
       return { p, w, g, z, hinge, props, board, signM, spill, lamp, pic, live, open: 0, floor };
     }
     const lum = c => new T.Color(c).getHSL({}).l;
-    const label = r => { r.signM.map?.dispose(); r.signM.map = sign(r.p.name || 'Your business', r.p.font || '800 1em Anybody', r.w.ink, lum(r.w.ink) > .5 ? 'rgba(0,10,20,.6)' : 'rgba(255,255,255,.75)'); r.signM.needsUpdate = true; };
+    const label = r => { r.signM.map?.dispose(); r.signM.map = sign(r.p.sign || r.p.name || 'Your business', r.p.font || '800 1em Anybody', r.w.ink, lum(r.w.ink) > .5 ? 'rgba(0,10,20,.6)' : 'rgba(255,255,255,.75)'); r.signM.needsUpdate = true; };
     const yours = () => ({ id: 'yours', ...window.YOURS });
     const rooms = PROJECTS.map(build); rooms.push(build(yours(), N)); rooms.forEach(label);
-    Promise.allSettled([...PROJECTS.map(p => document.fonts.load(p.font.replace('1em', '100px'), p.name)), document.fonts.load('800 100px Anybody')]).then(() => rooms.forEach(label));
+    Promise.allSettled([...PROJECTS.map(p => document.fonts.load(p.font.replace('1em', '100px'), p.sign || p.name)), document.fonts.load('800 100px Anybody')]).then(() => rooms.forEach(label));
 
-    let ease = 1, slow = 0, tick = 0, party = 0, W = 1, H = 1, tall = false, textures = '';
-    const fit = r => { // crop the picture to cover the screen
-      const t = r.pic.material.map; if (!t?.image) return;
-      const a = t.image.width / t.image.height, b = r.pic.scale.x / r.pic.scale.y;
-      t.repeat.set(Math.min(1, b / a), Math.min(1, a / b)); t.offset.set((1 - t.repeat.x) / 2, 1 - t.repeat.y);
-    };
+    let ease = 1, slow = 0, tick = 0, party = 0, W = 1, H = 1, tall = false, still = 0, facing = -2, since = 0, woke = -1;
     function size() {
       const w = innerWidth, h = cv.clientHeight; if (w === W && h === H) return;
-      W = w; H = h; tall = W / H < .85; cam.aspect = W / H;
+      still = 0; W = w; H = h; tall = W / H < .85; cam.aspect = W / H;
       gl.setPixelRatio(Math.min(devicePixelRatio, tall ? 2 : 1.6) * ease); gl.setSize(W, H, false);
-      const s = tall ? 'm' : 'd';
       rooms.forEach(r => {
         r.pic.scale.set(Math.max(PH * W / H * 1.02, 4.6), PH * 1.02, 1);
         r.board.scale.set(tall ? 4 : 5.6, (tall ? 4 : 5.6) * 480 / 2048, 1);
-        if (s !== textures && r.p.id !== 'yours') loader.load(`img/${r.p.id}-${s}.webp`, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; r.pic.material.map?.dispose(); r.pic.material.map = t; r.pic.material.needsUpdate = true; fit(r); });
-        fit(r);
       });
-      textures = s;
+      LIVE.wins.forEach(w => { w.style.width = W + 'px'; w.style.height = H + 'px'; });
     }
     addEventListener('resize', size);
 
@@ -115,13 +110,13 @@
     document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.hash.slice(1), i = id === 'work' ? 0 : PROJECTS.findIndex(p => p.id === id); if (i >= 0) { e.preventDefault(); goTo(i); } });
     caps.forEach((c, i) => c.addEventListener('focusin', () => { if (+c.style.opacity < .5) goTo(i); }));
 
-    let pos = null, mx = 0, my = 0, tx = 0, ty = 0, was = 0;
+    const v3 = new T.Vector3(); let pos = null, mx = 0, my = 0, tx = 0, ty = 0, was = 0;
     if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', e => { tx = e.clientX / W - .5; ty = e.clientY / H - .5; });
     
     // ── going in: walk through the door, then the real site opens in the page ──
     const ray = new T.Raycaster(), pt = new T.Vector2(); let hover = 0, over = false, entering = false;
     const hit = (x, y) => { if (pos === null) return -1; const i = clamp(Math.floor(pos), 0, N), q = pos < 0 ? 0 : pos - i; if (i === N || q > .9) return -1; if (q > .56) return i; pt.set(x / W * 2 - 1, 1 - y / H * 2); ray.setFromCamera(pt, cam); const r = rooms[i], d = new T.Vector3(); const t = (r.z - ray.ray.origin.z) / ray.ray.direction.z; ray.ray.at(t, d); return Math.abs(d.x) < (r.p.shape === 'Round' ? 1.95 : 1.4) && d.y > 0 && d.y < 4.3 ? i : -1; };
-    const free = e => !e.target.closest('a,button,input,select,textarea,form,label,header,.cap,.build,.how,footer,dialog');
+    const free = e => !e.target.closest('a,button,input,select,textarea,form,label,header,.cap,.build,.how,footer,#visit');
     document.addEventListener('click', e => { if (!free(e)) return; const i = hit(e.clientX, e.clientY); if (i >= 0) window.enterSite(i); });
     document.addEventListener('pointermove', e => { over = e.pointerType === 'mouse' && free(e) && hit(e.clientX, e.clientY) >= 0; root.classList.toggle('knock', over); });
     window.walkIn = i => new Promise(done => { // resolves when the picture fills the screen
@@ -140,7 +135,7 @@
       requestAnimationFrame(frame);
       const dt = Math.min(.05, (now - was) / 1000 || .016); was = now;
       const y = scrollY, b = $('build').offsetTop, st = $('start').offsetTop;
-      if (document.hidden || root.classList.contains('inside') || (y > b && y + innerHeight < st)) return; // covered by a solid section
+      if (document.hidden || root.classList.contains('inside') || (y > b && y + innerHeight < st)) { if (woke !== -1 && !root.classList.contains('inside') && !document.hidden) { woke = -1; LIVE.wake(-1); } return; } // covered by a solid section
       const want = target(); if (pos === null || (Math.abs(want - pos) > 1.2 && !entering)) pos = want;
       hover += ((over ? 1 : 0) - hover) * Math.min(1, dt * 6);
       const e = 1 - Math.exp(-dt * 7); pos += (want - pos) * e; mx += (tx - mx) * e * .5; my += (ty - my) * e * .5;
@@ -160,17 +155,28 @@
       r.spill.material.opacity = Math.min(1, r.open * 1.5) * .8; r.lamp.intensity = r.open ** 2 * 16 * (last ? 1 : 1 - step(.3, .46, q));
 
       const inside = !last && q > .555, fade = last ? 1 : 1 - step(.85, .98, q);
-      rooms.forEach((o, i) => { o.g.visible = i === at ? !(inside && z < r.z - .7) : i === at + 1 && q > .84; o.pic.visible = i === at; });
+      const front = !last && q > .98 ? at + 1 : at; // whose window shows
+      rooms.forEach((o, i) => { o.g.visible = i === at ? !(inside && z < r.z - .7) : i === at + 1 && q > .84; o.pic.visible = i === front; o.pic.renderOrder = inside && i === at ? 9 : 0; });
       if (!last && q > .84) { const n = rooms[at + 1]; n.open = last ? n.open : (at + 1 === N ? 0 : .3); n.hinge.rotation.y = -n.open * 1.95; n.spill.material.opacity = Math.min(1, n.open * 1.5) * .8; n.lamp.intensity = n.open ** 2 * 16; }
-      if (tall) { r.pic.scale.x = last ? 4.6 : mix(4.6, PH * W / H * 1.02, step(.25, .5, q)); fit(r); }
+      if (tall) { r.pic.scale.x = last ? 4.6 : mix(4.6, PH * W / H * 1.02, step(.25, .5, q)); }
       rooms[0].signM.opacity = tall && at === 0 ? step(-.5, 0, pos) : 1;
-      r.pic.position.set(0, EYE, Math.min(r.z - .75, z - PD)); r.pic.material.opacity = fade; r.pic.material.depthTest = !inside; r.pic.renderOrder = inside ? 9 : 0;
+      r.pic.position.set(0, EYE, Math.min(r.z - .75, z - PD)); r.pic.material.opacity = fade; r.pic.material.depthTest = !inside;
 
       const c = rooms[!last && q > .7 ? at + 1 : at]; scene.background.set(c.w.sky[0]); scene.fog.color.set(c.w.fog); sky.color.set(c.w.hemi[0]); sky.groundColor.set(c.w.hemi[1]); sky.intensity = c.w.hemi[2]; sun.color.set(c.w.sun[0]); sun.intensity = c.w.sun[1];
       sun.position.set(-6, 9, c.z + 9); sun.target.position.set(0, 1, c.z + 1.5);
       const calm = inside ? 0 : 1 - step(.42, .55, q) * (last ? 0 : 1);
       cam.position.set(mx * 1.5 * calm, EYE - my * .5 * calm, z); cam.lookAt(0, EYE, z - 9);
       cam.setViewOffset(W, H, ox * W, oy * H, W, H);
+      const f = rooms[front]; if (front !== at) { f.pic.position.set(0, EYE, f.z - .75); f.pic.material.opacity = 1; f.pic.material.depthTest = true; if (tall) f.pic.scale.x = 4.6; }
+      f.pic.quaternion.copy(cam.quaternion); cam.updateMatrixWorld(); LIVE.face(front);
+      if (front < N) { // line the real page up with the hole
+        v3.copy(f.pic.position).applyMatrix4(cam.matrixWorldInverse); const px = H / PH * PD / -v3.z; v3.copy(f.pic.position).project(cam);
+        const w = f.pic.scale.x * px, h = f.pic.scale.y * px, full = inside && front === at, k = full ? 1 : Math.max(w / W, h / H);
+        const x = full ? 0 : (v3.x + 1) / 2 * W - W * k / 2, y = full ? 0 : (1 - v3.y) / 2 * H - h / 2;
+        LIVE.wins[front].style.transform = full ? 'none' : `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${k.toFixed(5)})`;
+      }
+      if (facing !== front) { facing = front; since = now; } // start a site once someone settles in front of its door
+      if (woke !== front && now - since > 350 && (document.readyState === 'complete' && now > 2500)) { woke = front; if (!navigator.connection?.saveData) LIVE.wake(front < N ? front : -1); }
       const t = now / 1000;
       for (const o of c.live) { const u = o.userData;
         if (u.spin) o.rotation.z = t * u.spin;
@@ -187,6 +193,7 @@
       caps.forEach((el, i) => { const v = i === at && !last ? step(.56, .64, q) * (1 - step(.84, .9, q)) : 0; if (el._v !== v) { el._v = v; el.style.opacity = v; el.style.pointerEvents = v > .5 ? 'auto' : 'none'; el.style.setProperty('--w', 60 + 55 * v + '%'); el.style.translate = `0 ${(1 - v) * 30}px`; } });
       dots.forEach((d, i) => i === at && pos > .2 && !last ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
       $('rail').classList.toggle('off', last || y > b - innerHeight * .5);
+      still = inside && fade === 1 && z < r.z - .75 ? still + 1 : 0; if (still > 3) return; // the site fills the screen: leave the device to it
       gl.shadowMap.needsUpdate = ++tick % 2 === 0 || tick < 4; gl.render(scene, cam);
       slow = clamp(slow + (dt > .026 ? 1 : -.5), 0, 60); // struggling device: draw fewer pixels
       if (slow === 60 && gl.getPixelRatio() > 1) { ease *= .82; slow = 0; gl.setPixelRatio(Math.max(1, gl.getPixelRatio() * .82)); gl.setSize(W, H, false); }

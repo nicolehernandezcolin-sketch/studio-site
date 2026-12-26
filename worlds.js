@@ -12,6 +12,19 @@ window.WORLDS = (T, small) => {
   const glowTex = canvas(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
   // big glows lie flat against the sky so they never slice through it when the view tilts
   const glow = (g, c, x, y, z, s, o = .8) => { const k = { map: glowTex, color: c, transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending, fog: false }, p = s > 4 ? new T.Mesh(G.plane, new T.MeshBasicMaterial(k)) : new T.Sprite(new T.SpriteMaterial(k)); p.position.set(x, y, z); p.scale.setScalar(s); g.add(p); return p; };
+  // eight lip petals live in one sheet, four across and two down
+  let sheet; const lips = (g, x, y, z, s, kinds) => {
+    sheet ||= new T.MeshStandardMaterial({ map: Object.assign(new T.TextureLoader().load('img/petals.webp'), { colorSpace: T.SRGBColorSpace, anisotropy: 4 }), emissive: '#fff', emissiveIntensity: .42, roughness: .35, alphaTest: .45, side: T.DoubleSide, fog: false }); sheet.emissiveMap = sheet.map;
+    const pos = [], uv = [], idx = [], o = new T.Object3D(), v = new T.Vector3(); let n = 0;
+    [[8, 0, 1, .28], [6, .4, .78, .62], [4, .2, .5, 1]].forEach(([count, turn, len, lift], ring) => { for (let i = 0; i < count; i++) {
+      const cell = kinds[(i + ring) % kinds.length], cx = cell % 4, cy = cell >> 2, base = pos.length / 3;
+      o.position.set(0, 0, ring * .05 + (i % 2) * .02); o.rotation.set(0, 0, (i + turn) / count * TAU); o.updateMatrix();
+      for (let a = 0; a <= 6; a++) for (let b = 0; b <= 4; b++) { const l = a / 6, w = b / 4 - .5; v.set(w * len * .84, l * len * Math.cos(lift * .8) + .02, Math.sin(l * 1.9) * len * lift * .55 + (.25 - w * w) * .32 * len).applyMatrix4(o.matrix); pos.push(v.x, v.y, v.z); uv.push((cx + b / 4) / 4, 1 - (cy + 1 - l) / 2); }
+      for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) { const p = base + a * 5 + b; idx.push(p, p + 1, p + 5, p + 1, p + 6, p + 5); } n++;
+    } });
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const m = put(g, geo, sheet, x, y, z, s); m.castShadow = m.receiveShadow = false; return m;
+  };
   const motes = (g, n, c, size, box, drift) => { const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = rnd(-box[0], box[0]); a[i * 3 + 1] = rnd(box[1], box[2]); a[i * 3 + 2] = rnd(box[3], box[4]); } const b = new T.BufferGeometry(); b.setAttribute('position', new T.BufferAttribute(a, 3)); const p = new T.Points(b, new T.PointsMaterial({ map: glowTex, color: c, size, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); p.userData.drift = drift; g.add(p); return p; };
   const scatter = (g, geo, m, n, place) => { const o = new T.InstancedMesh(geo, m, n), d = new T.Object3D(), k = new T.Color(); for (let i = 0; i < n; i++) { const c = place(d, i); d.updateMatrix(); o.setMatrixAt(i, d.matrix); if (c) o.setColorAt(i, k.set(c)); } o.receiveShadow = true; g.add(o); return o; };
   const cluster = (g, m, x, y, z, s, n = 6, flat = .7) => { const o = group(g, x, y, z, s); for (let i = 0; i < n; i++) { const t = i / n * TAU; put(o, G.ball, m, Math.cos(t) * rnd(.7, 1.1), Math.sin(t) * .45 * flat, rnd(-.3, .3), rnd(.5, .85), rnd(.45, .7)); } put(o, G.ball, m, 0, .2, 0, 1, .85); return o; };
@@ -54,15 +67,15 @@ window.WORLDS = (T, small) => {
       }
     },
     flea: {
-      sky: ['#4f8bd0', '#c4b2dd', '#f8c9c0'], ground: '#36a653', fog: '#f3cfd0', hemi: ['#ffffff', '#8fb6a0', 2], sun: ['#fff1d8', 2.5],
-      leaf: '#e23b2e', inset: '#c62f25', frame: '#ffd400', knob: '#ffffff', glow: '#fff1c2', ink: '#ffffff',
+      sky: ['#2f86e0', '#7cc4f8', '#ffeebc'], ground: '#36a653', fog: '#d8ecf2', hemi: ['#ffffff', '#8fb6a0', 2], sun: ['#fff1d8', 2.5],
+      leaf: '#7d1fe8', inset: '#6512c4', frame: '#ffdc3a', knob: '#ffffff', glow: '#fff1c2', ink: '#ffffff',
       dress(g, outline, kind) { along(outline, kind, .13, 44).forEach((p, i) => { const b = put(g, G.low, lit('#fff6c8'), p.x, p.y, .22, .062); b.userData.blink = i; }); },
       make(g) {
-        const cols = ['#e23b2e', '#ffd400', '#1d8f45', '#1b1b2b', '#ffffff', '#b79be0'], white = clay('#fff', { emissive: '#dfe6ff', emissiveIntensity: .25 }), dark = clay('#1f2a33'), wood = clay('#c98b52');
+        const cols = ['#ff4fa3', '#ffd83a', '#1f9a4c', '#7d1fe8', '#ffffff', '#ff7a3d'], white = clay('#fff', { emissive: '#dfe6ff', emissiveIntensity: .25 }), dark = clay('#1f2a33'), wood = clay('#c98b52');
         for (const [x, y, s] of [[-6.6, 6.1, 1.15], [-3.6, 7.4, .7], [6.4, 6.6, 1.25], [9.6, 4.9, .9], [-10, 4.6, 1], [3.4, 7.7, .55]]) cluster(g, white, x, y, .5, s, 7, .5).userData.cloud = x;
         hill(g, clay('#2d9449'), .1, .55, .2, .5, 2);
         const stripe = (a, b) => canvas(512, 8, (x, w) => { for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * w / 16, 0, w / 16 + 1, 8); } });
-        const tents = [[-3.8, 1.7, 1.15, '#e23b2e'], [3.9, 1.7, 1.15, '#1d8f45'], [-7.3, 2.3, 1.35, '#b79be0'], [7.5, 2.4, 1.35, '#ffd400']];
+        const tents = [[-3.8, 1.7, 1.15, '#ff4fa3'], [3.9, 1.7, 1.15, '#1f9a4c'], [-7.3, 2.3, 1.35, '#ffd83a'], [7.5, 2.4, 1.35, '#7d1fe8']];
         for (const [x, z, s, c] of tents) {
           const t = group(g, x, 0, z, s), m = clay('#fff', { map: stripe(c, '#fffaf0'), side: T.DoubleSide }); t.rotation.y = -x * .035;
           for (const i of [-1, 1]) for (const k of [-1, 1]) put(t, G.cyl, white, i * .92, .95, k * .6, .045, 1.9, .045);
@@ -83,18 +96,16 @@ window.WORLDS = (T, small) => {
       }
     },
     samsara: {
-      sky: ['#030206', '#0c0718', '#1a0d2a'], ground: '#07050d', fog: '#0b0714', hemi: ['#b9a6ff', '#120a20', .55], sun: ['#d8c6ff', .7], mirror: .74,
-      leaf: '#4a2c80', inset: '#2c1754', frame: '#2a1a44', knob: '#e8b77c', glow: '#cdb3ff', ink: '#f2ece2', neon: '#e8b77c',
-      dress(g) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; put(g, G.box, lit('#e8b77c', { transparent: true, opacity: .8 }), Math.cos(a) * 2.5, 2.02 + Math.sin(a) * 2.5, .1, .5, .012, .012).rotation.z = a; } },
-      make(g) {
-        const hues = ['#8f63ff', '#ff6f6a', '#43e6cf', '#ffd36b', '#5aa8ff', '#ff8a4c', '#e0628f', '#b58cff'], leaf = new T.SphereGeometry(1, 16, 10);
-        [[-3.7, 2.4, 1.3, 1.25], [3.8, 2.9, 1.2, 1.35], [-6.3, 4.4, 1, 1.2], [6.7, 1.7, 1.6, 1.15], [-2.7, .95, 3.2, .52], [2.75, .85, 3.3, .46], [-6.6, 1.3, 2.2, .9], [6, 5.6, .9, .9], [-9.4, 2.8, 1.2, 1.4], [9.7, 3.8, 1.1, 1.3], [-3.5, 6, .8, .7], [3.1, 6.2, .8, .6]].forEach(([x, y, z, s], k) => {
-          const f = group(g, x, y, z, s), c = hues[k % 8], n = 7 + k % 3 * 2; f.userData.spin = k % 2 ? .13 : -.1;
-          for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) { const t = (i + r * .5) / n * TAU, d = .62 - r * .17, p = put(f, leaf, lit(c, { transparent: true, opacity: .2 + r * .09, depthWrite: false, blending: T.AdditiveBlending, fog: false }), Math.cos(t) * d, Math.sin(t) * d, r * .1, .46 - r * .1, .17 - r * .02, .05); p.rotation.z = t; }
-          glow(f, c, 0, 0, 0, 3.1, .5); glow(f, '#fff', 0, 0, .25, .6, .9);
+      sky: ['#060304', '#1e070d', '#4a1220'], ground: '#0c0406', fog: '#1e070d', hemi: ['#ffd9d2', '#2a0a10', .9], sun: ['#ffe3da', 1.3], mirror: .72,
+      leaf: '#5a1020', inset: '#33080f', frame: '#26131a', knob: '#ffd9c4', glow: '#ffb3a6', ink: '#fbeeea', neon: '#ff8f86',
+      dress(g) { for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; put(g, G.ball, lit('#ffb3a6'), Math.cos(a) * 2.5, 2.02 + Math.sin(a) * 2.5, .1, i % 2 ? .02 : .04); } },
+      leafArt(g, hx) { const f = lips(g, hx, 2.02, .2, 1.02, [1, 4, 3, 7]); f.userData.spin = .06; },
+      make(g) { // lips from the site's own artwork, folded into flowers
+        [[-3.9, 2.5, 1.3, 1.2, [0, 4]], [3.95, 2.9, 1.2, 1.25, [2]], [-6.6, 4.5, 1, 1.15, [7]], [6.9, 1.6, 1.6, 1.1, [3]], [-2.6, .8, 3.2, .5, [2, 1]], [2.7, .75, 3.3, .46, [5]], [-6.5, 1.25, 2.2, .85, [6]], [6.5, 5.3, .9, .95, [0]], [-9.6, 2.7, 1.2, 1.35, [2]], [9.9, 3.8, 1.1, 1.3, [5]], [-3.7, 5.9, .8, .65, [3]], [3.4, 6, .8, .6, [1]]].forEach(([x, y, z, s, kinds], k) => {
+          const f = lips(g, x, y, z, s, kinds); f.rotation.y = -x * .05; f.userData.spin = k % 2 ? .11 : -.09;
         });
-        motes(g, small ? 200 : 420, '#e6dcff', .085, [18, .1, 13, .3, 9], .06); motes(g, 30, '#ffd9b0', .2, [16, 1, 11, .3, 3], .05);
-        glow(g, '#6a36c9', -7, 5, .4, 15, .22); glow(g, '#c2447a', 7, 3, .4, 14, .16);
+        motes(g, small ? 160 : 320, '#ffd9d2', .07, [18, .1, 13, .3, 9], .06); motes(g, 30, '#ff8f86', .2, [16, 1, 11, .3, 3], .05);
+        glow(g, '#c21d3c', -7, 4, .4, 16, .26); glow(g, '#a83a2a', 7, 3, .4, 15, .22); glow(g, '#ff6a5e', 0, 2, .3, 12, .16);
       }
     },
     music: {
