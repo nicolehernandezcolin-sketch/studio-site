@@ -20,10 +20,32 @@
   }
   // a click on the running page steps all the way in: the click itself belongs to that site, but it moves the focus into its frame
   let over = null; addEventListener('blur', () => setTimeout(() => { if (awake && document.activeElement === awake.frame && (over === awake.el || touch)) enter(awake.el.dataset.live); }));
+  // a book on the What I build shelf: it comes forward showing its cover, the cover swings open, pages flip past in gold dust, and the site lights up
+  let undo = () => {};
+  function conjure(t, wait) {
+    undo(); if (matchMedia('(prefers-reduced-motion: reduce)').matches || !t.animate) return 0;
+    const spread = t.querySelector('.spread'), shelf = t.parentElement, wide = innerWidth >= 900, turn = wait + (wide ? 620 : 260), flip = document.createElement('div'), dust = document.createElement('div'), run = [], N = 5, end = turn + 190 + N * 130 + 800;
+    flip.className = 'flip'; dust.className = 'dust'; flip.setAttribute('aria-hidden', 'true'); dust.setAttribute('aria-hidden', 'true');
+    flip.innerHTML = '<i class="sheet"></i>'.repeat(N) + `<div class="cover"><div class="front"><img src="${t.querySelector('.spine img').src}" alt=""><b>${t.querySelector('.spine span').textContent}</b></div><div class="back"></div></div>`;
+    spread.append(flip); shelf.append(dust); t.classList.add('turning');
+    const go = (el, frames, delay, duration, easing = 'cubic-bezier(.45,.05,.3,1)') => run.push(el.animate(frames, { delay, duration, easing, fill: 'both' }));
+    const swing = [{ transform: 'rotateY(0deg)', opacity: 1 }, { opacity: 1, offset: .72 }, { transform: 'rotateY(-168deg)', opacity: 0 }];
+    go(t, [{ transform: 'none' }, { transform: 'translateY(-16px) scale(1.025)', offset: .35 }, { transform: 'translateY(-10px) scale(1.02)', offset: .7 }, { transform: 'none' }], wait, end - wait, 'ease-in-out');
+    go(flip.lastElementChild, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-168deg)' }], turn, 950); go(flip.querySelector('.back'), [{ opacity: 1 }, { opacity: 0 }], turn + 640, 310, 'linear'); [...flip.querySelectorAll('.sheet')].reverse().forEach((l, i) => go(l, swing, turn + 190 + i * 130, 800));
+    go(spread.querySelector('.live-site'), [{ filter: 'brightness(1.6)', boxShadow: '0 0 0 4px #ffe9a8, 0 0 90px 30px rgba(255,205,110,.9)' }, { filter: 'brightness(1)', boxShadow: '0 0 0 4px #f0b850, 0 0 0 0 rgba(255,205,110,0)' }], end - 620, 1100, 'ease-out');
+    const a = t.offsetLeft, W = wide ? shelf.clientWidth - 4 * t.querySelector('.spine').offsetWidth - 32 : shelf.clientWidth, x0 = wide ? [...shelf.children].indexOf(t) * (t.querySelector('.spine').offsetWidth + 8) : a, H = spread.offsetHeight, top = spread.offsetTop + t.offsetTop;
+    for (let i = 0; i < (wide ? 70 : 36); i++) { const m = document.createElement('i'), z = 9 + Math.random() ** 2 * 26, x = x0 + W * (Math.random() ** 1.5 * .95), y = top + H * (.1 + Math.random() * .85), dx = (Math.random() - .35) * 260, up = 90 + Math.random() * 260; m.style.cssText = `width:${z}px;height:${z}px;left:${x}px;top:${y}px`; dust.append(m);
+      go(m, [{ transform: 'translate(0,0) scale(.2)', opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: .9, offset: .6 }, { transform: `translate(${dx}px,${-up}px) scale(1)`, opacity: 0 }], turn + Math.random() * 1100, 1100 + Math.random() * 900, 'ease-out'); }
+    const free = setTimeout(() => t.classList.add('free'), turn), over = setTimeout(() => { flip.remove(); t.classList.remove('turning', 'free'); }, end), last = setTimeout(() => undo(), end + 1400);
+    undo = () => { [free, over, last].forEach(clearTimeout); run.forEach(k => k.cancel()); flip.remove(); dust.remove(); t.classList.remove('turning', 'free'); undo = () => {}; };
+    return end - 250;
+  }
   function wireLive() {
     page.querySelectorAll('.live-site').forEach(el => { let soon; el.addEventListener('pointerenter', e => { over = el; if (e.pointerType === 'mouse') soon = setTimeout(() => wake(el), 160); }); el.addEventListener('pointerleave', () => { over = null; clearTimeout(soon); }); el.querySelector('.wake').onclick = () => wake(el); });
     const T = [...page.querySelectorAll('.tome')]; let soon = 0; if (!T.length) return;
-    const open = (t, first) => { if (t.classList.contains('open')) return; T.forEach(o => { const on = o === t; o.classList.toggle('open', on); o.querySelector('.spine').setAttribute('aria-expanded', on); o.querySelector('.spread').inert = !on; }); sleep(); clearTimeout(soon); if (!touch) soon = setTimeout(() => t.isConnected && t.classList.contains('open') && wake(t.querySelector('.live-site')), first ? 1200 : 650); };
+    const open = (t, first) => {
+      if (t.classList.contains('open')) return; T.forEach(o => { const on = o === t; o.classList.toggle('open', on); o.querySelector('.spine').setAttribute('aria-expanded', on); o.querySelector('.spread').inert = !on; });
+      sleep(); clearTimeout(soon); const ms = conjure(t, first ? 500 : 0); if (!touch) soon = setTimeout(() => t.isConnected && t.classList.contains('open') && wake(t.querySelector('.live-site')), ms || (first ? 1200 : 650)); };
     T.forEach(t => { const s = t.querySelector('.spine'); let h; s.onclick = () => open(t); s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') h = setTimeout(() => open(t), 140); }); s.addEventListener('pointerleave', () => clearTimeout(h)); }); open(T[0], true);
   }
 
