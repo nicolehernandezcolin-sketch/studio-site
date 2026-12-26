@@ -57,7 +57,8 @@
     const pane = $('pane'), pick = k => LOOKS[k][page.querySelector(`[name=${k}]:checked`).value];
     const draw = () => { const m = pick('imagery'), c = pick('colors'), g = LIB.glass(m[0], c.slice(1)); pane.setAttribute('aria-label', `A stained glass window: ${m[1]}, in ${c[0]} colors`); light(pane, g); };
     page.querySelectorAll('.look input').forEach(i => i.onchange = draw); draw();
-    $('keep-look').onclick = () => { const line = `What draws me in: ${pick('imagery')[1].toLowerCase()} imagery, ${pick('colors')[0].toLowerCase()} colors.`; draft.message = [line, (draft.message || '').replace(/^What draws me in:.*\n*/, '')].filter(Boolean).join('\n'); location.hash = 'start'; };
+    const own = $('own'), told = /^What draws me in:.*\n*/; own.value = (draft.visuals || '').replace(told, ''); let chose = told.test(draft.visuals || ''); page.querySelector('.look').addEventListener('change', e => { if (e.target.type === 'radio') chose = true; }); own.oninput = () => { draft.visuals = own.value; };
+    $('keep-look').onclick = () => { draft.visuals = [(chose || !own.value.trim()) && `What draws me in: ${pick('imagery')[1].toLowerCase()} imagery, ${pick('colors')[0].toLowerCase()} colors.`, own.value.trim()].filter(Boolean).join('\n'); location.hash = 'start'; };
   }
 
   const PAGES = {
@@ -70,6 +71,7 @@
       `<h1>How it goes</h1>${stage(0)}<div class="mini lib" aria-hidden="true"><b>The First Page</b><i class="hole"></i><p>Your name</p><p>Your business</p><p>Your ideas</p></div>`, `${stage(1)}<dl class="talk">${TALK.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`, 'steps')}
       ${LIB ? `<section class="book look"><div class="leaf l"><h2>What draws you in?</h2><p>On the call we talk about the colors and imagery that inspire you. Try a few here and watch the window change.</p>
         ${[['imagery', 'Imagery'], ['colors', 'Colors']].map(([k, n]) => `<fieldset><legend>${n}</legend>${LOOKS[k].map((o, i) => `<label class="pick"><input type="radio" name="${k}" value="${i}"${i === 1 ? ' checked' : ''}>${k === 'colors' ? `<i>${o.slice(2, 6).map(c => `<b style="background:${c}"></b>`).join('')}</i>` : ''}<span>${k === 'colors' ? o[0] : o[1]}</span></label>`).join('')}</fieldset>`).join('')}
+        <div class="own"><label for="own">Or describe the visuals you're drawn to</label><textarea id="own" rows="3" maxlength="1100" aria-describedby="own-tip"></textarea><p id="own-tip" class="tip">Colors, places, art, films, textures, or links to websites you love.</p></div>
         <p class="acts"><button type="button" class="btn" id="keep-look">Add this to my first page</button></p></div><div class="leaf r"><div class="pane" id="pane" role="img"></div></div></section>` : ''}
       ${book(stage(2) + stage(3), `${stage(4)}<p class="acts"><a class="btn" href="#start">Start a project</a></p>`, 'steps last')}</div>` },
     start: { name: 'Start a project', room: 'read', html: () => $('t-start').innerHTML }
@@ -161,7 +163,7 @@
   }
   function wire() {
     page.querySelector('[data-k=today]').textContent = today();
-    const form = $('form'), status = $('status'), send = $('send'), keep = ['business', 'name', 'email', 'need', 'message'];
+    const form = $('form'), status = $('status'), send = $('send'), keep = ['business', 'name', 'email', 'need', 'visuals', 'message'];
     if (need) { draft.need = need; need = ''; } keep.forEach(k => { if (draft[k]) form.elements[k].value = draft[k]; });
     dream(form.elements.need.value); form.elements.need.addEventListener('change', e => dream(e.target.value));
     form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); status.textContent = ''; keep.forEach(k => draft[k] = form.elements[k].value); });
@@ -170,10 +172,10 @@
       e.preventDefault(); $('plan-b').hidden = true;
       const bad = [...form.elements].filter(x => x.required && (!x.value.trim() || !x.validity.valid)); bad.forEach(x => x.setAttribute('aria-invalid', 'true'));
       if (bad.length) { status.textContent = bad[0].id === 'mail' && bad[0].value ? "That email doesn't look right. Can you check it?" : `Please fill in: ${bad.map(x => x.labels[0].textContent.toLowerCase()).join(', ')}.`; bad[0].focus(); return; }
-      const d = Object.fromEntries(new FormData(form)); send.disabled = true; status.textContent = 'Sending…';
+      const d = Object.fromEntries(new FormData(form)), seen = d.visuals.trim(); delete d.visuals; if (seen) d.message = `Visuals I'm drawn to:\n${seen}\n\nMy ideas, and how I want people to feel:\n${d.message.trim()}`; send.disabled = true; status.textContent = 'Sending…';
       try {
         const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(12000) }), out = await r.json(); if (!r.ok || !out.ok) throw 0;
-        draft.message = ''; member(d, out.card);
+        draft.message = draft.visuals = ''; member(d, out.card);
       } catch {
         $('mailto').href = `mailto:${INBOX}?subject=${encodeURIComponent('Website inquiry from ' + d.business)}&body=${encodeURIComponent(body(d))}`;
         $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body(d)); status.textContent = `Copied. Paste it into an email to ${INBOX}.`; } catch { status.textContent = `Couldn't copy it here. Please write to ${INBOX}.`; } };

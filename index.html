@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a0d26'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Courier+Prime:wght@400;700&family=Figtree:wght@400;500;600&family=Elsie+Swash+Caps:wght@900&family=Bagel+Fat+One&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Pinyon+Script&family=Unbounded:wght@900&display=swap">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <a class="skip" href="#start">Skip to the inquiry form</a>
@@ -52,7 +52,8 @@
       <div class="field"><label for="mail">Email</label><input id="mail" name="email" type="email" autocomplete="email" maxlength="160" required></div>
       <div class="field"><label for="need">What are we dreaming up?</label>
         <select id="need" name="need"><option>A new immersive website</option><option>A redesign of my current site</option><option>An online shop</option><option>An event or ticketing site</option><option>A launch page</option><option>Not sure yet</option></select></div>
-      <div class="field"><label for="msg">Your ideas, and how you want people to feel</label><textarea id="msg" name="message" rows="4" maxlength="4000" required></textarea></div>
+      <div class="field"><label for="vis">Describe the visuals you're drawn to</label><textarea id="vis" name="visuals" rows="3" maxlength="1200" aria-describedby="vis-tip"></textarea><p id="vis-tip" class="tip">Colors, places, art, films, textures, or links to websites you love. Skip it if you're not sure yet.</p></div>
+      <div class="field"><label for="msg">Your ideas, and how you want people to feel</label><textarea id="msg" name="message" rows="4" maxlength="2600" required></textarea></div>
       <div class="hp" aria-hidden="true"><label for="fax">Leave this empty</label><input id="fax" name="company_fax" tabindex="-1" autocomplete="off"></div>
       <div class="foot"><p class="date"><span>Date</span><b data-k="today"></b></p><button class="btn" id="send">Send my first page</button></div>
       <p id="status" role="status"></p>
@@ -73,10 +74,10 @@
   </section>
 </template>
 <noscript><p style="color:#fff;padding:120px 24px">This site needs JavaScript. Write to inquiries@nicolehernandez.co and I'll get back to you.</p></noscript>
-<script src="projects.js?v=17"></script>
+<script src="projects.js?v=18"></script>
 <script src="three.min.js"></script>
-<script src="books.js?v=17"></script>
-<script src="library.js?v=17"></script>
-<script src="site.js?v=17"></script>
+<script src="books.js?v=18"></script>
+<script src="library.js?v=18"></script>
+<script src="site.js?v=18"></script>
 </body>
 </html>

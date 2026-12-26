@@ -132,6 +132,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #c22f45;outline-offset
 .pane{position:relative;height:min(70svh,600px);aspect-ratio:1/1.86;border-radius:999px 999px 6px 6px;overflow:hidden;box-shadow:0 0 0 8px #f0b850,0 0 0 13px #8e2740,0 0 110px 10px rgba(255,190,110,.4)}
 .pane canvas.in{padding:0}.pane canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.pane canvas.in{opacity:1}
 fieldset{border:0;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px}legend{margin-bottom:8px;padding:0}
+.tip{font-size:15px;line-height:1.4;margin-top:8px;color:#5b3a52}textarea{field-sizing:content;max-height:420px}#vis{min-height:107px}.own{margin:20px 0 4px}.own label{display:block;font-weight:600;color:#a81f37}.own textarea{min-height:107px}
 .pick{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:2px solid #d9bd8a;border-radius:8px;color:var(--ink);cursor:pointer}.pick:hover{border-color:#8e2740}
 .pick input{position:absolute;opacity:0;width:1px;min-height:0;height:1px}.pick:has(:checked){background:#8e2740;border-color:#8e2740;color:#fff}.pick:has(:focus-visible){outline:3px solid #8e2740;outline-offset:3px}
 .pick i{display:flex;border-radius:4px;overflow:hidden}.pick i b{width:12px;height:24px}
