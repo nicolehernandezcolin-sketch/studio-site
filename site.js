@@ -76,9 +76,9 @@
   };
   PROJECTS.forEach((p, i) => PAGES[p.id] = { name: p.name, up: 'work', room: 'work', at: i, html: () => {
     const n = PROJECTS[(i + 1) % PROJECTS.length];
-    return `<section class="card" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><p class="k">${p.kind}</p><h1 style='font:${p.font}'>${p.name}</h1><p class="t">${p.text}</p>${LIB && !touch ? '<p class="try">The site is live on the pages. Go ahead and play with it.</p>' : ''}
+    return `<section class="card" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><div class="exit"><a href="#work" class="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>All books</a><p class="k">${p.kind}</p></div><h1 style='font:${p.font}'>${p.name}</h1><p class="t">${p.text}</p>${LIB && !touch ? '<p class="try">The site is live on the pages. Go ahead and play with it.</p>' : ''}
       <div class="flatpic">${pic(p.id, p.name + ' website')}</div>
-      <p class="acts"><button type="button" class="in" data-enter="${p.id}">Go in and look around</button><a class="on" href="#${n.id}">Next book</a></p></section>`; } });
+      <p class="acts"><button type="button" class="in" data-enter="${p.id}">Go in and look around</button><span class="turns"><a class="on" href="#${PROJECTS[(PROJECTS.indexOf(p) + PROJECTS.length - 1) % PROJECTS.length].id}">Previous</a><a class="on" href="#${n.id}">Next book</a></span></p></section>`; } });
   BUILDS.forEach((b, i) => PAGES[b.id] = { name: b.name, up: 'services', room: 'read', html: () => {
     const p = project(b.see), n = BUILDS[(i + 1) % BUILDS.length];
     return book(`<h1>${b.name}</h1><p class="lead">${b.text}</p><p>${b.more}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a></p><p class="turnpage"><a href="#services">Contents</a><a href="#${n.id}">Next: ${n.name}</a></p>`,
@@ -148,7 +148,7 @@
   function leave() { visit.classList.remove('open'); visit.inert = true; rest.forEach(e => e.inert = false); root.classList.remove('inside'); page.classList.remove('away'); LIB?.pose(now); if (loaded !== now) { loaded = ''; win.replaceChildren(); if (!touch) wake(page.querySelector('.tome.open .live-site, .one .live-site')); } back?.focus?.({ preventScroll: true }); }
   const shut = () => { if (!visit.classList.contains('open')) return; leave(); if (history.state?.visit) history.back(); };
   addEventListener('popstate', () => { if (visit.classList.contains('open') && !history.state?.visit) leave(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); menu(false); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (visit.classList.contains('open')) shut(); else if (root.classList.contains('menu')) menu(false); else if (PROJECTS.some(p => p.id === now)) location.hash = 'work'; } });
   $('visit-back').onclick = shut; $('visit-like').onclick = () => { shut(); setTimeout(() => location.hash = 'start', 80); };
   if (history.state?.visit) history.replaceState(null, '');
 
