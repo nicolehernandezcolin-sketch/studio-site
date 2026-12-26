@@ -8,6 +8,19 @@
   $('arches').innerHTML = BUILDS.map(b => `<a href="${PROJECTS.find(p => p.id === b.id).url}" data-enter="${PROJECTS.findIndex(p => p.id === b.id)}"><div><img src="img/${b.id}-m.webp?v=3" alt="" loading="lazy" width="800" height="1600"></div><h3>${b.name}</h3><p>${b.text}</p></a>`).join('');
   $('rail').innerHTML = PROJECTS.map(p => `<button type="button" data-id="${p.id}" aria-label="Go to ${p.name}" title="${p.name}"><i></i></button>`).join('');
 
+  // ── jumping to another part of the page: a soft fade, never a scroll through everything between ──
+  const veil = document.createElement('div'); veil.id = 'veil'; veil.setAttribute('aria-hidden', 'true'); document.body.append(veil);
+  let hopping = 0;
+  window.hop = (top, then) => {
+    clearTimeout(hopping); veil.classList.add('on');
+    hopping = setTimeout(() => { scrollTo({ top: top(), behavior: 'instant' }); then?.(); hopping = setTimeout(() => veil.classList.remove('on'), 220); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+  };
+  const hopTo = (id, then) => window.hop(() => id === 'top' ? 0 : $(id).getBoundingClientRect().top + scrollY, then);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'), id = a?.hash.slice(1); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || !$(id)) return;
+    e.preventDefault(); hopTo(id, () => { if (id === 'start') $('biz').focus({ preventScroll: true }); }); history.replaceState(null, '', a.hash);
+  });
+
   // ── the real sites ──
   // Each has a window: a still picture with the running site on top. world.js lines it up behind its door,
   // and going in brings that same window to the front, so nothing reloads. One site runs at a time.
@@ -40,7 +53,7 @@
   addEventListener('popstate', () => { if (visit.classList.contains('open') && history.state?.visit === undefined) leave(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
   $('visit-back').onclick = shut;
-  $('visit-like').onclick = () => { shut(); setTimeout(() => { $('start').scrollIntoView(); $('biz').focus({ preventScroll: true }); }, 80); };
+  $('visit-like').onclick = () => { shut(); setTimeout(() => { hopTo('start', () => $('biz').focus({ preventScroll: true })); }, 80); };
   let busy = false;
   window.enterSite = async i => { if (busy) return; busy = true; try { if (window.walkIn) await window.walkIn(i); show(i); } finally { busy = false; } };
   document.addEventListener('click', e => { const b = e.target.closest('[data-enter]'); if (b && !e.metaKey && !e.ctrlKey) { e.preventDefault(); window.enterSite(+b.dataset.enter); } });

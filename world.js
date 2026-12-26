@@ -96,9 +96,9 @@
     const stops = PROJECTS.map(p => $(p.id)), caps = stops.map(s => s.querySelector('.cap')), dots = [...$('rail').children];
     const HOLD = .7; // how far through a section its picture fills the screen
     const span = () => stops[0].offsetHeight; // the last section is one screen longer, so it finishes before the next part slides over
-    const goTo = i => scrollTo({ top: stops[i].offsetTop + span() * HOLD });
+    const goTo = i => window.hop(() => stops[i].offsetTop + span() * HOLD);
     dots.forEach((d, i) => d.onclick = () => goTo(i));
-    document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const id = a.hash.slice(1), i = id === 'work' ? 0 : PROJECTS.findIndex(p => p.id === id); if (i >= 0) { e.preventDefault(); goTo(i); } });
+    document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a) return; const id = a.hash.slice(1), i = id === 'work' ? 0 : PROJECTS.findIndex(p => p.id === id); if (i >= 0) { e.preventDefault(); goTo(i); } }, true);
     caps.forEach((c, i) => c.addEventListener('focusin', () => { if (+c.style.opacity < .5) goTo(i); }));
 
     const v3 = new T.Vector3(); let pos = null, mx = 0, my = 0, tx = 0, ty = 0, was = 0;
@@ -111,7 +111,8 @@
     document.addEventListener('click', e => { if (!free(e)) return; const i = hit(e.clientX, e.clientY); if (i >= 0) window.enterSite(i); });
     document.addEventListener('pointermove', e => { over = e.pointerType === 'mouse' && free(e) && hit(e.clientX, e.clientY) >= 0; root.classList.toggle('knock', over); });
     window.walkIn = i => new Promise(done => { // resolves when the picture fills the screen
-      const to = stops[i].offsetTop + span() * HOLD, from = scrollY, t0 = performance.now(), ms = clamp(Math.abs(to - from) * .9, 350, 1900); entering = true; root.style.scrollBehavior = 'auto';
+      const to = stops[i].offsetTop + span() * HOLD; if (Math.abs(to - scrollY) > span() * 1.6) return window.hop(() => to, () => setTimeout(done, 350)); // far away: fade there
+      const from = scrollY, t0 = performance.now(), ms = clamp(Math.abs(to - from) * .9, 350, 1900); entering = true; root.style.scrollBehavior = 'auto';
       (function go(n) { const k = clamp((n - t0) / ms); scrollTo(0, mix(from, to, k * k * (3 - 2 * k))); if (k < 1) requestAnimationFrame(go); else { entering = false; root.style.scrollBehavior = ''; setTimeout(done, 350); } })(t0);
     });
 
