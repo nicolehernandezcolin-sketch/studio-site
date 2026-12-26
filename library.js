@@ -130,7 +130,7 @@
         mesh(leafG, paint, DW, 0, 0, hinge); mesh(leafLow, paint, DW, .02, 0, hinge); mesh(leafGlass, glass, DW, 0, .05, hinge); mesh(new T.SphereGeometry(.075, 18, 12), gold, DW * 2 - .13, 1.55, .19, hinge); mesh(box, gold, DW, .98, .1, hinge).scale.set(1.8, .04, .05); mesh(box, gold, DW, .5, .11, hinge).scale.set(1.3, .5, .02); mesh(box, paint, DW, .5, .115, hinge).scale.set(1.22, .42, .03);
         }
         // the window above
-        const w = new T.Group(); w.position.set(0, F2 + .05, 0); o.add(w); windows.push(w); mesh(winCase, ivory, 0, 0, -.2, w); mesh(winRim, gold, 0, .72, .2, w); mesh(paneG, glass, 0, .72, -.08, w); mesh(box, ivory, 0, .6, .3, w).scale.set(2.5, .12, .3); mesh(box, gold, 0, .72 + 1.2, .02, w).scale.set(.05, 2.4, .08); for (const y of [.72, 1.9]) mesh(box, gold, 0, y + .02, .02, w).scale.set(2, .05, .07);
+        const w = new T.Group(); w.position.set(0, F2 + .05, 0); o.add(w); windows.push(w); mesh(winCase, ivory, 0, 0, -.2, w); mesh(winRim, gold, 0, .72, .2, w); mesh(paneG, glass, 0, .72, -.08, w); mesh(box, ivory, 0, .6, .3, w).scale.set(2.5, .12, .3);
         const halo = new T.Sprite(new T.SpriteMaterial({ map: art.soft, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending })); halo.scale.set(5.2, 7.2, 1); place(halo, at[i], IN - .7, F2 + 2.4); g.add(halo);
         // its colors falling across the floor, and the shaft of light on the way down
         const cast = place(new T.Group(), at[i], 0, .012), pool = new T.Mesh(plane, add(art.soft, '#fff', .62)); pool.rotation.x = -Math.PI / 2; pool.rotation.z = Math.PI; pool.position.z = -IN + 4; pool.scale.set(3.6, 6.4, 1); pool.renderOrder = 3; cast.add(pool); g.add(cast);
