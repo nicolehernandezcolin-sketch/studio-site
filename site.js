@@ -14,12 +14,14 @@
   const live = id => `<div class="live-site" data-live="${id}">${pic(id, project(id).name + ' website')}<button type="button" class="wake">Try it live</button></div>`;
   const sleep = () => { if (!awake) return; awake.watch.disconnect(); awake.frame.remove(); awake.el.classList.remove('awake', 'ready'); awake = null; window.LIBRARY?.rest(false); };
   function wake(el) {
-    if (!el || awake?.el === el) return; sleep(); const p = project(el.dataset.live), f = document.createElement('iframe'); f.title = p.name + ' website'; f.allow = 'fullscreen';
+    if (!el || awake?.el === el) return; sleep(); const p = project(el.dataset.live), f = document.createElement('iframe'); f.title = p.name + ' website'; f.allow = 'fullscreen'; f.tabIndex = -1;
     const size = () => { const w = el.clientWidth, h = el.clientHeight, W = w < 520 ? Math.max(w, 390) : Math.max(w, 1180), k = w / W; f.style.cssText = `width:${W}px;height:${Math.ceil(h / k)}px;transform:scale(${k})`; }, watch = new ResizeObserver(size);
     awake = { el, frame: f, watch }; el.classList.add('awake'); f.onload = () => setTimeout(() => f.isConnected && el.classList.add('ready'), p.wait || 400); f.src = p.url; el.append(f); size(); watch.observe(el); window.LIBRARY?.rest(true);
   }
+  // a click on the running page steps all the way in: the click itself belongs to that site, but it moves the focus into its frame
+  let over = null; addEventListener('blur', () => setTimeout(() => { if (awake && document.activeElement === awake.frame && (over === awake.el || touch)) enter(awake.el.dataset.live); }));
   function wireLive() {
-    page.querySelectorAll('.live-site').forEach(el => { let soon; el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') soon = setTimeout(() => wake(el), 160); }); el.addEventListener('pointerleave', () => clearTimeout(soon)); el.querySelector('.wake').onclick = () => wake(el); });
+    page.querySelectorAll('.live-site').forEach(el => { let soon; el.addEventListener('pointerenter', e => { over = el; if (e.pointerType === 'mouse') soon = setTimeout(() => wake(el), 160); }); el.addEventListener('pointerleave', () => { over = null; clearTimeout(soon); }); el.querySelector('.wake').onclick = () => wake(el); });
     const T = [...page.querySelectorAll('.tome')]; let soon = 0; if (!T.length) return;
     const open = (t, first) => { if (t.classList.contains('open')) return; T.forEach(o => { const on = o === t; o.classList.toggle('open', on); o.querySelector('.spine').setAttribute('aria-expanded', on); o.querySelector('.spread').inert = !on; }); sleep(); clearTimeout(soon); if (!touch) soon = setTimeout(() => t.isConnected && t.classList.contains('open') && wake(t.querySelector('.live-site')), first ? 1200 : 650); };
     T.forEach(t => { const s = t.querySelector('.spine'); let h; s.onclick = () => open(t); s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') h = setTimeout(() => open(t), 140); }); s.addEventListener('pointerleave', () => clearTimeout(h)); }); open(T[0], true);
@@ -36,9 +38,9 @@
   const PAGES = {
     home: { room: 'hall', html: () => `<section class="welcome"><h1>Websites people walk into</h1><p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Pick a door.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
     work: { name: 'Work', room: 'work', html: () => `<section class="welcome"><h1>The work</h1><p>Every book here holds a real website. Pick one and it opens.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
-    services: { name: 'What I build', room: 'read', html: () => `<section class="shelf"><h1>What I build</h1><p>Four kinds of websites, each with a real one inside. Open a book and play with it.</p>
+    services: { name: 'What I build', room: 'read', html: () => `<section class="shelf"><h1>What I build</h1><p>Five kinds of websites, each with a real one running inside. Open a book, then click the page to step in.</p>
       <div class="tomes">${BUILDS.map((b, i) => { const p = project(b.see); return `<article class="tome" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><button type="button" class="spine" aria-expanded="false" aria-controls="tome-${i}"><img src="img/${p.id}-m.webp?v=3" alt=""><span>${b.name}</span></button>
-        <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a><a class="on" href="#${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
+        <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><button type="button" class="btn" data-enter="${p.id}">Step inside</button><a class="on" href="#start" data-need="${b.need}">Ask for one</a><a class="on" href="#${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
     process: { name: 'How it goes', room: 'read', html: () => `<div class="flow">${book(
       `<h1>How it goes</h1>${stage(0)}<div class="mini lib" aria-hidden="true"><b>The First Page</b><i class="hole"></i><p>Your name</p><p>Your business</p><p>Your ideas</p></div>`, `${stage(1)}<dl class="talk">${TALK.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`, 'steps')}
       ${LIB ? `<section class="book look"><div class="leaf l"><h2>What draws you in?</h2><p>On the call we talk about the colors and imagery that inspire you. Try a few here and watch the window change.</p>
@@ -55,7 +57,7 @@
   BUILDS.forEach((b, i) => PAGES[b.id] = { name: b.name, up: 'services', room: 'read', html: () => {
     const p = project(b.see), n = BUILDS[(i + 1) % BUILDS.length];
     return book(`<h1>${b.name}</h1><p class="lead">${b.text}</p><p>${b.more}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a></p><p class="turnpage"><a href="#services">Contents</a><a href="#${n.id}">Next: ${n.name}</a></p>`,
-      `${live(p.id)}<p class="see"><a href="#${p.id}">Open the ${p.name} book</a></p>`, 'one'); } });
+      `${live(p.id)}<p class="acts"><button type="button" class="btn" data-enter="${p.id}">Step inside ${p.name}</button></p>`, 'one'); } });
 
   // ── moving between pages: a short glide inside one room, a fade between rooms. Never a trip through everything. ──
   const visit = $('visit'), win = $('win'), veil = $('veil'), doors = $('doors'); let now = null, need = '', token = 0; const draft = {};
@@ -107,7 +109,7 @@
     f.title = p.name + ' website'; f.allow = 'fullscreen'; f.onload = () => setTimeout(() => f.isConnected && win.classList.add('ready'), p.wait || 500); f.src = p.url; win.replaceChildren(f);
   }
   async function enter(id) {
-    if (busy) return; busy = true; const p = project(id); back = document.activeElement; load(id); page.classList.add('away'); await LIB?.through(id); busy = false; if (now !== id) return;
+    if (busy) return; busy = true; const p = project(id), from = now; sleep(); back = document.activeElement; load(id); page.classList.add('away'); await LIB?.through(id); busy = false; if (now !== from) return;
     ['--c', '--f', '--a'].forEach((k, v) => visit.style.setProperty(k, p.panel[v]));
     $('visit-name').textContent = p.name; $('visit-out').href = p.url; visit.classList.remove('peek'); visit.classList.add('open'); visit.inert = false; rest.forEach(e => e.inert = true); root.classList.add('inside');
     $('visit-back').focus({ preventScroll: true }); history.pushState({ visit: id }, '');
@@ -118,7 +120,7 @@
     const w = innerWidth, h = innerHeight - 60, k = Math.max(r.w / w, r.h / h), x = r.x + (r.w - w * k) / 2, cx = (w * k - r.w) / 2 / k, cy = (h * k - r.h) / k;
     win.style.cssText = win.style.cssText.replace(/(transform|clip-path):[^;]*;?/g, '') + `transform:translate(${x.toFixed(2)}px,${r.y.toFixed(2)}px) scale(${k.toFixed(5)});clip-path:inset(0 ${cx.toFixed(1)}px ${Math.max(0, cy).toFixed(1)}px ${cx.toFixed(1)}px)`;
   };
-  function leave() { visit.classList.remove('open'); visit.inert = true; rest.forEach(e => e.inert = false); root.classList.remove('inside'); page.classList.remove('away'); LIB?.pose(now); back?.focus?.({ preventScroll: true }); }
+  function leave() { visit.classList.remove('open'); visit.inert = true; rest.forEach(e => e.inert = false); root.classList.remove('inside'); page.classList.remove('away'); LIB?.pose(now); if (loaded !== now) { loaded = ''; win.replaceChildren(); if (!touch) wake(page.querySelector('.tome.open .live-site, .one .live-site')); } back?.focus?.({ preventScroll: true }); }
   const shut = () => { if (!visit.classList.contains('open')) return; leave(); if (history.state?.visit) history.back(); };
   addEventListener('popstate', () => { if (visit.classList.contains('open') && !history.state?.visit) leave(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); menu(false); } });

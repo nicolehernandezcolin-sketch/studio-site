@@ -29,6 +29,8 @@ const BUILDS = [
     more: 'Your products sit inside a scene. Customers can pick one up, look at it from every side, or make their own version before they buy.' },
   { id: 'events', name: 'Events and ticketing', see: 'nexus', need: 'An event or ticketing site', text: 'Sell the ticket, set the mood and scan guests in on the night.',
     more: 'The page feels like the event before the doors open. Guests buy right there, and you check them in at the entrance.' },
+  { id: 'markets', name: 'Markets and communities', see: 'flea', need: 'An event or ticketing site', text: 'A place people come back to between the big days.',
+    more: 'Visitors meet the vendors, get their tickets and find something to play with. The site keeps your community together until the next time you open.' },
   { id: 'launches', name: 'Artist and launch pages', see: 'music', need: 'A launch page', text: 'One strong idea for a release, an opening or a big announcement.',
     more: 'A single idea, carried all the way through: a vintage TV that changes channels, a contact form that is really a letter.' }
 ];
