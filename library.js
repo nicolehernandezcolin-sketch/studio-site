@@ -90,16 +90,18 @@
     const lamp3 = new T.Group();
     { const flame = new T.MeshBasicMaterial({ color: '#ffe6ad', toneMapped: false }), rod = new T.Mesh(new T.CylinderGeometry(.03, .03, 5.4, 8), gold); rod.position.y = 3.3; lamp3.add(rod); for (const [rad, y, n] of [[1.75, 0, 16], [1.05, .75, 10]]) { const o = new T.Mesh(new T.TorusGeometry(rad, .055, 10, 72), gold); o.rotation.x = Math.PI / 2; o.position.y = y; lamp3.add(o); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = Math.cos(a) * rad, z = Math.sin(a) * rad, k = new T.Mesh(new T.CylinderGeometry(.045, .045, .26, 10), ivory), f = new T.Mesh(new T.SphereGeometry(.055, 10, 8), flame); k.position.set(x, y + .17, z); f.position.set(x, y + .38, z); f.scale.y = 1.9; lamp3.add(k, f); if (i % 2) { const s = new T.Mesh(box, gold), l = Math.hypot(rad, 1.5 - y * .6); s.scale.set(.018, .018, l); s.position.set(x / 2, y + (1.5 - y * .6) / 2, z / 2); s.lookAt(0, y + 1.5 - y * .6, 0); lamp3.add(s); } } } const g = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: '#ffb65e', transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending })); g.scale.set(6.5, 4.2, 1); g.position.y = .5; lamp3.add(g); lamp3.position.set(0, 7.3, .6); scene.add(lamp3); }
     function rotunda(list, step, colour, work) {
-      const g = new T.Group(), solid = new T.Group(); g.add(solid); const at = list.map((_, i) => (i - (list.length - 1) / 2) * step), gapD = HALF / IN + .008, gapW = WH / IN + .008;
+      const g = new T.Group(), solid = new T.Group(); g.add(solid); const at = list.map((_, i) => (i - (list.length - 1) / 2) * step), gapD = HALF / IN + .008, gapW = WH / IN + .008,
+        far = [], bays = []; for (let k = 1; ; k++) { const a = at[at.length - 1] + step * k; if (a + step / 2 > RANGE - .1) break; bays.push(a, -a); if (k % 2 === 0) far.push(a, -a); } // the bays between columns to the sides and behind you: every other one gets a window upstairs
+      const high = [...at, ...far].sort((a, b) => a - b);
       solid.add(band(R + .02, TOP / 2, TOP, dark2));
             const posts = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].map(i => (i - .5) * step + (list.length % 2 ? 0 : step / 2)).filter(a => Math.abs(a) < RANGE - .12);
-      const holes = [-RANGE - 1, ...at, RANGE + 1], board = (y, m) => { const gap = y < F2 ? gapD : gapW; if (work && y < F2) { solid.add(flat(IN, R, y, m), band(IN, y - .03, .06, m)); return; } for (let i = 0; i < holes.length - 1; i++) { const a = Math.max(-RANGE, holes[i] + gap), b = Math.min(RANGE, holes[i + 1] - gap); if (b > a) solid.add(flat(IN, R, y, m, a, b), band(IN, y - .03, .06, m, a, b)); } };
+      const board = (y, m) => { const gap = y < F2 ? gapD : gapW, holes = [-RANGE - 1, ...(y < F2 ? at : high), RANGE + 1]; if (work && y < F2) { solid.add(flat(IN, R, y, m), band(IN, y - .03, .06, m)); return; } for (let i = 0; i < holes.length - 1; i++) { const a = Math.max(-RANGE, holes[i] + gap), b = Math.min(RANGE, holes[i + 1] - gap); if (b > a) solid.add(flat(IN, R, y, m, a, b), band(IN, y - .03, .06, m, a, b)); } };
       const rows = []; for (let y = .32; y < 4.6; y += .575) rows.push(y); for (let y = F2 + .3; y < TOP - .7; y += .575) rows.push(y); rows.forEach(y => board(y, wood2));
       // books
       const M = [], C = [], m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), c = new T.Color();
       for (const [k, y] of rows.entries()) { const gap = y < F2 ? gapD : gapW; for (let a = -RANGE + .02; a < RANGE - .02;) {
         const w = mix(.055, .15, rnd() ** 1.4), half = w / 2 / IN; a += half;
-        const near = work && y < F2 ? undefined : at.find(d => Math.abs(a - d) < gap + half); if (near !== undefined) { a = near + gap + half + .001; continue; }
+        const near = work && y < F2 ? undefined : (y < F2 ? at : high).find(d => Math.abs(a - d) < gap + half); if (near !== undefined) { a = near + gap + half + .001; continue; }
         if (rnd() < .02) { a += .02 + rnd() * .03; continue; }
         const h = mix(.35, .5, rnd()), d = mix(.22, .3, rnd()), r = IN + d / 2 + .02 + rnd() * .03;
         q.setFromAxisAngle(up, -a); m4.compose(new T.Vector3(Math.sin(a) * r, y + h / 2, -Math.cos(a) * r), q, new T.Vector3(w * .95, h, d)); M.push(m4.clone()); colour(c, a, k / rows.length, at); C.push(c.clone()); a += half;
@@ -137,8 +139,8 @@
         return { a: at[i], o, hinge, pool, light, glass, open: 0, work };
       });
       // the far side of the room: the same glass again, and ladders to the upper shelves
-      const extra = Math.floor((Math.PI * 2 - step * list.length) / step) - 1; for (let i = 0; i < extra; i++) { const a = at[at.length - 1] + step * (i + 1.5); if (a < Math.PI * 2 + at[0] - step * 1.2 && i % 2 === 0) { const w = windows[(i / 2 + 1) % windows.length].clone(), h = place(new T.Group(), a, IN - .05, 0); h.add(w); solid.add(h); } }
-      for (const a of [1.62, -1.75, 2.7]) { const l = place(new T.Group(), a, IN - .75, 0), rail = s => { const k = new T.Mesh(box, gold); k.scale.set(.06, 5, .06); k.position.set(s * .3, 2.4, -.12); l.add(k); }; rail(-1); rail(1); for (let y = .4; y < 4.8; y += .42) { const k = new T.Mesh(box, wood); k.scale.set(.6, .05, .09); k.position.set(0, y, -.12); l.add(k); } l.rotation.order = 'YXZ'; l.rotation.x = -.14; solid.add(l); }
+      far.forEach((a, i) => { const h = place(new T.Group(), a, IN - .05, 0); h.add(windows[(i + 1) % windows.length].clone()); solid.add(h); });
+      for (const a of [bays[0], bays[1], bays[4]].filter(a => a !== undefined)) { const l = place(new T.Group(), a, IN - .75, 0), rail = s => { const k = new T.Mesh(box, gold); k.scale.set(.06, 5, .06); k.position.set(s * .3, 2.4, -.12); l.add(k); }; rail(-1); rail(1); for (let y = .4; y < 4.8; y += .42) { const k = new T.Mesh(box, wood); k.scale.set(.6, .05, .09); k.position.set(0, y, -.12); l.add(k); } l.rotation.order = 'YXZ'; l.rotation.x = -.14; solid.add(l); }
       if (!work) furnish(solid);
       const shelf5 = work && window.BOOKS(T, { canvas, std, gold, ivory, box, plane, glowTex, add, PICTURES, rnd, clamp, mix, smooth, calm }); if (work) solid.add(shelf5.stand);
       // a polished floor over a mirrored copy
