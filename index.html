@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Nicole Hernandez web design</title>
-<meta name="claude:search" content="A web design portfolio you walk through in 3D. Scrolling moves you through a line of colorful doors, each opening onto a real website. Visitors design their own door with their business name, color and shape, then send an inquiry. Bold single-color rooms, wide lettering.">
+<meta name="claude:search" content="A web design portfolio you walk through in 3D. Scrolling moves you through a line of doors, each standing in its own landscape and opening onto a real website that loads inside the page. Visitors design their own door with their business name, sky and shape, then send an inquiry. Clay forest, sunny market, glowing flowers, night sea and neon planets.">
 <meta name="description" content="Nicole Hernandez designs and builds immersive websites for businesses that want to be remembered. Walk through five of them, then start yours.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ff5436">
+<meta name="theme-color" content="#12362c">
 <meta property="og:title" content="Websites people walk into">
 <meta property="og:description" content="Immersive website design by Nicole Hernandez. Walk through five sites, then start yours.">
 <meta property="og:type" content="website">
@@ -14,10 +14,10 @@
 <meta property="og:image" content="https://studio.nicolehernandez.co/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://studio.nicolehernandez.co/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ff5436'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffd3e0'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314102a'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;600&family=Elsie+Swash+Caps:wght@900&family=Great+Vibes&family=Cormorant+Garamond:wght@500&family=Pinyon+Script&family=Unbounded:wght@900&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#start">Skip to the inquiry form</a>
@@ -32,8 +32,8 @@
   <section class="hero" id="hero">
     <div class="say">
       <h1>Websites people walk into</h1>
-      <p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Scroll to go through the door.</p>
-      <p class="acts"><a class="btn" href="#start">Start a project</a><a class="btn line" href="#work">Step inside</a></p>
+      <p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Every door here opens onto a real one. Go in and look around.</p>
+      <p class="acts"><button type="button" class="btn" data-enter="0">Open the first door</button><a class="btn line" href="#start">Start a project</a></p>
     </div>
     <img class="still" src="img/pixie-m.webp" alt="" width="800" height="1600">
   </section>
@@ -60,12 +60,12 @@
   <section class="start" id="start">
     <div class="pitch">
       <h2>The next door is yours</h2>
-      <p>Put your name on it, pick a color, then tell me what's behind it.</p>
+      <p>Put your name on it, choose a sky, then tell me what's behind it.</p>
     </div>
     <form id="form" novalidate>
       <div class="field"><label for="biz">Business name</label><input id="biz" name="business" autocomplete="organization" maxlength="60" required></div>
       <div class="pair">
-        <fieldset><legend>Door color</legend><div class="sw" id="sw"></div></fieldset>
+        <fieldset><legend>Your sky</legend><div class="sw" id="sw"></div></fieldset>
         <fieldset><legend>Door shape</legend><div class="seg" id="seg"></div></fieldset>
       </div>
       <div class="pair">
@@ -83,13 +83,18 @@
     </form>
   </section>
 </main>
-<footer><p>Nicole Hernandez, San Diego</p><p>Music lives next door at <a href="https://nicolehernandez.co">nicolehernandez.co</a></p></footer>
+<footer><p>Nicole Hernandez, San Diego</p><p><a href="mailto:inquiries@nicolehernandez.co">inquiries@nicolehernandez.co</a></p></footer>
 
 <nav class="rail" id="rail" aria-label="Projects"></nav>
-<script src="projects.js"></script>
-<script src="site.js"></script>
+<dialog id="visit" aria-labelledby="visit-name">
+  <div class="bar"><button type="button" id="visit-back">Back to the doors</button><b id="visit-name"></b><span><a id="visit-out" target="_blank" rel="noopener">New tab</a><button type="button" id="visit-like">I want one like this</button></span></div>
+  <div id="visit-frame"></div>
+</dialog>
+<script src="projects.js?v=2"></script>
+<script src="site.js?v=2"></script>
 <script src="three.min.js"></script>
-<script src="world.js"></script>
+<script src="worlds.js?v=2"></script>
+<script src="world.js?v=2"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
