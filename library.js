@@ -226,7 +226,7 @@
       D.forEach((d, i) => { const w = hov === i && !d.work ? .72 : .1; d.open = calm ? w : d.open + (w - d.open) * (1 - Math.exp(-dt * 4)); if (d.twin) d.hinge.rotation.y = d.twin.rotation.y = -d.open * 1.9; d.light.intensity = 2.5 + d.open * 6 + (hov === i ? 5 : 0); d.pool.material.opacity = .58 + Math.sin(t * .5 + i) * .07 * sway + (hov === i ? .2 : 0); d.glass.color.setScalar(1.02 + Math.sin(t * .5 + i * 1.3) * .06 * sway + (hov === i ? .22 : 0)); });
       for (const b of flock) { const u = b.userData, a = u.a + Math.sin(t * .13 + u.p) * .16; b.position.set(Math.sin(a) * u.rad, u.y + Math.sin(t * .6 + u.p) * .22, -Math.cos(a) * u.rad); b.rotation.set(-1.05 + Math.sin(t * .4 + u.p) * .15, -a + Math.sin(t * .2 + u.p) * .5, Math.sin(t * .5 + u.p) * .12); const f = .28 + Math.sin(t * 1.5 + u.p) * .24; u.r.rotation.y = -f; u.l.rotation.y = f; }
       if (act === room) B.update(dt, t, hov, spread, H * gl.getPixelRatio() / 40);
-      dust.rotation.y = t * .012; dust.position.y = Math.sin(t * .2) * .25;
+      gl.toneMappingExposure += ((me >= 0 ? .34 : 1.05) - gl.toneMappingExposure) * (calm ? 1 : e * .5); dust.material.opacity += ((me >= 0 ? .22 : .8) - dust.material.opacity) * e; dust.rotation.y = t * .012; dust.position.y = Math.sin(t * .2) * .25;
       const busy = D.some((d, i) => d.twin && Math.abs(d.open - (hov === i ? .72 : .1)) > .01) || act === room && B.books.some(b => b.t > 0 && b.t < 1 || Math.abs(b.lift - (b.want ? 0 : +(B.books[hov] === b))) > .02); if (busy || drawn < 4 || act !== shown) { gl.shadowMap.needsUpdate = true; drawn = act !== shown ? 0 : drawn + 1; shown = act; }
       lamp3.visible = act === hall && key !== 'services'; lamp3.rotation.y = t * .03;
       gl.render(scene, cam);

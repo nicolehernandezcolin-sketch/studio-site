@@ -45,7 +45,7 @@ window.BOOKS = (T, kit) => {
     const front = new T.Group(); o.add(front); const fc = mesh(box, [plain, plain, plain, plain, cM, plain], front); fc.scale.set(W2, H2, .05); fc.position.x = W2 / 2;
     const right = mesh(box, edge), left = mesh(box, edge, front);
     const shot = new T.MeshBasicMaterial({ color: '#fff3da', toneMapped: false }), shotL = shot.clone(); // the website's picture, half on each page
-    loader.load(`img/${p.id}-d.webp?v=3`, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; for (const [m, u] of [[shotL, 0], [shot, .5]]) { const k = t.clone(); k.repeat.set(.5, Math.min(1, 1.6 / (SW * 2 / SH))); k.offset.set(u, 1 - k.repeat.y); k.needsUpdate = true; m.map = k; m.color.set('#fff'); m.needsUpdate = true; } });
+    loader.load(`img/${p.id}-d.webp?v=4`, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; for (const [m, u] of [[shotL, 0], [shot, .5]]) { const k = t.clone(); k.repeat.set(.5, Math.min(1, 1.6 / (SW * 2 / SH))); k.offset.set(u, 1 - k.repeat.y); k.needsUpdate = true; m.map = k; m.color.set('#fff'); m.needsUpdate = true; } });
     const margin = new T.MeshBasicMaterial({ map: marginTex, toneMapped: false }), rPage = mesh(plane, margin), lPage = mesh(plane, margin); rPage.scale.set(PW, PH, 1); lPage.scale.set(-PW, PH, 1);
     const rTop = mesh(plane, shot); rTop.scale.set(SW, SH, 1);
     const lTop = mesh(plane, shotL); lTop.scale.set(SW, SH, 1);
@@ -56,9 +56,18 @@ window.BOOKS = (T, kit) => {
     return { p, o, home, front, spine, right, left, rTop, lTop, rPage, lPage, flips, light, halo, flash, t: 0, want: 0, lift: 0 };
   });
 
-  // ── gold dust that spirals out of the open book ──
-  const N = 420, seeds = new Float32Array(N * 4), pos = new Float32Array(N * 3); for (let i = 0; i < N * 4; i++) seeds[i] = rnd(); const dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(pos, 3)); dg.setAttribute('s', new T.BufferAttribute(seeds, 4));
-  const dustM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, amt: { value: 0 }, c: { value: new T.Color() }, px: { value: 1 } }, vertexShader: 'attribute vec4 s;uniform float t,amt,px;varying float a;varying float k;void main(){float l=fract(s.x+t*(.09+s.y*.1)),r=.5+l*(2.+s.z*2.2),g=s.w*6.283+t*.35+l*4.;vec3 p=vec3(cos(g)*r*1.15,sin(g)*r*.62+l*l*1.5-.2,.3+sin(g*2.+s.z*6.)*.7+l);a=amt*sin(l*3.1416)*(.5+.5*sin(t*4.+s.y*40.));k=s.z;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*(5.+s.y*17.)/-m.z;}', fragmentShader: 'uniform vec3 c;varying float a,k;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(vec3(1.,.86,.5),c,k*.7),a*pow(max(0.,1.-d),2.2));}' });
+  // ── embers that drift up around the open book and flicker, and glitter that twinkles near its edges ──
+  const N = 190, seeds = new Float32Array(N * 4), pos = new Float32Array(N * 3); for (let i = 0; i < N * 4; i++) seeds[i] = rnd(); for (let i = 0; i < N; i++) pos[i * 3] = i % 5 < 2 ? 0 : 1; const dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(pos, 3)); dg.setAttribute('s', new T.BufferAttribute(seeds, 4)); // position.x: 0 ember, 1 glitter
+  const dustM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, amt: { value: 0 }, c: { value: new T.Color() }, px: { value: 1 } }, vertexShader: `attribute vec4 s;uniform float t,amt,px;varying float a,k,g;
+    float h(float n){return fract(sin(n)*43758.5453);}
+    void main(){g=position.x;k=s.z;vec3 p;float size;
+      if(g<.5){float l=fract(s.x+t*(.035+s.y*.035));p=vec3((s.w-.5)*5.6+sin(t*(.3+s.z*.3)+s.y*20.)*.14,-2.1+l*4.2,.2+s.z*.7);
+        float f=.62+.24*sin(t*(5.+s.y*4.)+s.w*40.)+.14*sin(t*(11.+s.z*7.)+s.x*60.);a=sin(l*3.1416)*f*f*1.5;size=2.4+s.y*s.y*3.4;}
+      else{float c=t*(.22+s.y*.25)+s.x*9.,n=floor(c),l=fract(c),q=n*7.13+s.w*91.;p=vec3((h(q)-.5)*5.8,(h(q+3.7)-.5)*4.2,.25+s.z*.6);a=pow(sin(l*3.1416),6.)*(.75+.25*sin(t*17.+s.w*30.));size=4.+s.z*s.z*6.;}
+      a*=amt;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*size/max(2.5,-m.z);}`, fragmentShader: `uniform vec3 c;varying float a,k,g;
+    void main(){vec2 q=abs(gl_PointCoord-.5)*2.;float d=length(q);
+      if(g<.5){gl_FragColor=vec4(mix(vec3(1.,.4,.08),vec3(1.,.88,.5),smoothstep(.4,.05,d)),min(1.,a*(smoothstep(.34,.12,d)+.75*pow(max(0.,1.-d),2.))));}
+      else{float s=max(0.,1.-d)*(.05/(q.x*q.y*9.+.05))*.8+smoothstep(.22,.0,d);gl_FragColor=vec4(mix(mix(vec3(1.,.74,.28),c,k*.2),vec3(1.,.98,.86),smoothstep(.3,.04,d)),a*min(1.,s*1.5));}}` });
   const dust = new T.Points(dg, dustM); dust.frustumCulled = false; group.add(dust);
 
   // t runs 0 (on the stand) to 1 (open): out, around, cover, pages
@@ -73,7 +82,7 @@ window.BOOKS = (T, kit) => {
     b.front.position.z = zc; b.front.rotation.y = -a; b.left.scale.set(PW, PH, tl); b.left.position.set(PW / 2, 0, -.03 - tl / 2); b.left.visible = cover > .5;
     b.lPage.position.set(-PW / 2, 0, zc + .045 + tl); b.lTop.position.set(-SW / 2, 0, zc + .052 + tl); b.lTop.visible = b.lPage.visible = done > 0 && cover === 1;
     b.spine.scale.set(.05, PH + .14, Math.max(.05, zc + .05)); b.spine.position.z = zc / 2;
-    b.halo.material.opacity = part(t, .3, .7) * .28; b.light.intensity = part(t, .34, .6) * 9 + b.lift * 2; const f = (t - .36) / .34; b.flash.material.opacity = b.want && f > 0 && f < 1 ? Math.sin(f * Math.PI) * .85 : 0;
+    b.halo.material.opacity = part(t, .3, .7) * mix(.28, .1, done); b.light.intensity = part(t, .34, .6) * mix(9, 4, done) + b.lift * 2; const f = (t - .36) / .34; b.flash.material.opacity = b.want && f > 0 && f < 1 ? Math.sin(f * Math.PI) * .6 : 0;
     b.face = Math.max(.042 + tr, zc + .052 + tl);
   }
   return {
@@ -81,7 +90,7 @@ window.BOOKS = (T, kit) => {
     show(i, cut) { books.forEach((b, k) => { b.want = k === i ? 1 : 0; if (cut) b.t = b.want && calm ? 1 : 0; }); },
     update(dt, t, hov, spot, px) {
       let on = -1; books.forEach((b, i) => { b.t = calm ? b.want : clamp(b.t + dt * (b.want ? 1 / 3.4 : -1 / 1.5)); b.lift += ((hov === i && !b.want ? 1 : 0) - b.lift) * (1 - Math.exp(-dt * 7)); pose(b, spot, i); if (b.want) on = i; });
-      const k = on >= 0 ? on : hov, b = books[k]; dustM.uniforms.t.value = t; dustM.uniforms.px.value = px; dustM.uniforms.amt.value += ((on >= 0 ? part(b.t, .3, .6) : hov >= 0 ? .55 : 0) - dustM.uniforms.amt.value) * (1 - Math.exp(-dt * 3)); if (b) { dust.position.copy(b.o.position); if (on < 0) dust.scale.set(.32, .8, .5); else dust.scale.setScalar(1); dustM.uniforms.c.value.set(b.p.panel[2]); }
+      const k = on >= 0 ? on : hov, b = books[k]; dustM.uniforms.t.value = t; dustM.uniforms.px.value = px; dustM.uniforms.amt.value += ((on >= 0 ? part(b.t, .3, .6) * mix(1, .8, part(b.t, .9, 1)) : hov >= 0 ? .6 : 0) - dustM.uniforms.amt.value) * (1 - Math.exp(-dt * 3)); if (b) { dust.position.copy(b.o.position); if (on < 0) dust.scale.set(.32, .8, .5); else dust.scale.setScalar(1); dustM.uniforms.c.value.set(b.p.panel[2]); }
       return on;
     }
   };

@@ -4,7 +4,7 @@
   const $ = i => document.getElementById(i), root = document.documentElement, page = $('page'), LIB = window.LIBRARY;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!LIB) root.classList.add('flat');
-  const pic = (id, alt = '') => `<picture><source media="(max-width:700px)" srcset="img/${id}-m.webp?v=3"><img src="img/${id}-d.webp?v=3" alt="${alt}" width="1600" height="1000"></picture>`;
+  const pic = (id, alt = '') => `<picture><source media="(max-width:700px)" srcset="img/${id}-m.webp?v=4"><img src="img/${id}-d.webp?v=4" alt="${alt}" width="1600" height="1000"></picture>`;
   const project = id => PROJECTS.find(p => p.id === id);
   const stage = i => `<h2>${STEPS[i].name}</h2><p>${STEPS[i].text}</p>`;
   const book = (left, right, cls = '') => `<section class="book ${cls}"><div class="leaf l">${left}</div><div class="leaf r">${right}</div></section>`;
@@ -34,8 +34,8 @@
     go(flip.lastElementChild, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-168deg)' }], turn, 950); go(flip.querySelector('.back'), [{ opacity: 1 }, { opacity: 0 }], turn + 640, 310, 'linear'); [...flip.querySelectorAll('.sheet')].reverse().forEach((l, i) => go(l, swing, turn + 190 + i * 130, 800));
     go(spread.querySelector('.live-site'), [{ filter: 'brightness(1.6)', boxShadow: '0 0 0 4px #ffe9a8, 0 0 90px 30px rgba(255,205,110,.9)' }, { filter: 'brightness(1)', boxShadow: '0 0 0 4px #f0b850, 0 0 0 0 rgba(255,205,110,0)' }], end - 620, 1100, 'ease-out');
     const a = t.offsetLeft, W = wide ? shelf.clientWidth - 4 * t.querySelector('.spine').offsetWidth - 32 : shelf.clientWidth, x0 = wide ? [...shelf.children].indexOf(t) * (t.querySelector('.spine').offsetWidth + 8) : a, H = spread.offsetHeight, top = spread.offsetTop + t.offsetTop;
-    for (let i = 0; i < (wide ? 70 : 36); i++) { const m = document.createElement('i'), z = 9 + Math.random() ** 2 * 26, x = x0 + W * (Math.random() ** 1.5 * .95), y = top + H * (.1 + Math.random() * .85), dx = (Math.random() - .35) * 260, up = 90 + Math.random() * 260; m.style.cssText = `width:${z}px;height:${z}px;left:${x}px;top:${y}px`; dust.append(m);
-      go(m, [{ transform: 'translate(0,0) scale(.2)', opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: .9, offset: .6 }, { transform: `translate(${dx}px,${-up}px) scale(1)`, opacity: 0 }], turn + Math.random() * 1100, 1100 + Math.random() * 900, 'ease-out'); }
+    for (let i = 0; i < (wide ? 70 : 36); i++) { const m = document.createElement('i'), z = 5 + Math.random() ** 2 * 15, x = x0 + W * (Math.random() ** 1.5 * .95), y = top + H * (.1 + Math.random() * .85), dx = (Math.random() - .5) * 90, up = 60 + Math.random() * 170; m.style.cssText = `width:${z}px;height:${z}px;left:${x}px;top:${y}px`; dust.append(m);
+      go(m, [{ transform: 'translate(0,0) scale(.2)', opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: .35, offset: .34 }, { opacity: 1, offset: .46 }, { opacity: .3, offset: .6 }, { opacity: .9, offset: .74 }, { transform: `translate(${dx}px,${-up}px) scale(1)`, opacity: 0 }], turn + Math.random() * 1100, 1100 + Math.random() * 900, 'ease-out'); }
     const free = setTimeout(() => t.classList.add('free'), turn), over = setTimeout(() => { flip.remove(); t.classList.remove('turning', 'free'); }, end), last = setTimeout(() => undo(), end + 1400);
     undo = () => { [free, over, last].forEach(clearTimeout); run.forEach(k => k.cancel()); flip.remove(); dust.remove(); t.classList.remove('turning', 'free'); undo = () => {}; };
     return end - 250;
@@ -64,7 +64,7 @@
     home: { room: 'hall', html: () => `<section class="welcome"><h1>Websites people walk into</h1><p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Pick a door.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
     work: { name: 'Work', room: 'work', html: () => `<section class="welcome"><h1>The work</h1><p>Every book here holds a real website. Pick one and it opens.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
     services: { name: 'What I build', room: 'read', html: () => `<section class="shelf"><h1>What I build</h1><p>Five kinds of websites, each with a real one running inside. Open a book, then click the page to step in.</p>
-      <div class="tomes">${BUILDS.map((b, i) => { const p = project(b.see); return `<article class="tome" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><button type="button" class="spine" aria-expanded="false" aria-controls="tome-${i}"><img src="img/${p.id}-m.webp?v=3" alt=""><span>${b.name}</span></button>
+      <div class="tomes">${BUILDS.map((b, i) => { const p = project(b.see); return `<article class="tome" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><button type="button" class="spine" aria-expanded="false" aria-controls="tome-${i}"><img src="img/${p.id}-m.webp?v=4" alt=""><span>${b.name}</span></button>
         <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><button type="button" class="btn" data-enter="${p.id}">Step inside</button><a class="on" href="#start" data-need="${b.need}">Ask for one</a><a class="on" href="#${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
     process: { name: 'How it goes', room: 'read', html: () => `<div class="flow">${book(
       `<h1>How it goes</h1>${stage(0)}<div class="mini lib" aria-hidden="true"><b>The First Page</b><i class="hole"></i><p>Your name</p><p>Your business</p><p>Your ideas</p></div>`, `${stage(1)}<dl class="talk">${TALK.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`, 'steps')}
@@ -94,7 +94,7 @@
     document.title = (p.name ? p.name + ', ' : '') + 'Nicole Hernandez web design';
     $('trail').innerHTML = k === 'home' ? '' : `<a href="#home">Library</a>${up ? `<a href="#${p.up}">${up.name}</a>` : ''}<span aria-current="page">${p.name}</span>`;
     document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('data-on', [k, p.up].includes(a.hash.slice(1))));
-    doors.innerHTML = list.map(d => `<a href="#${d.id}">${LIB || list === HALL ? '' : `<img src="img/${d.id}-m.webp?v=3" alt="">`}<span>${d.name}</span></a>`).join('');
+    doors.innerHTML = list.map(d => `<a href="#${d.id}">${LIB || list === HALL ? '' : `<img src="img/${d.id}-m.webp?v=4" alt="">`}<span>${d.name}</span></a>`).join('');
     if (k === 'start') wire();
     wireLive(); if ($('pane')) wireLook();
   }
@@ -130,7 +130,7 @@
   // ── the real sites ──
   const rest = [...document.body.children].filter(e => e !== visit && !/SCRIPT|TEMPLATE/.test(e.tagName)); let loaded = '', busy = false, back = null;
   function load(id) {
-    if (loaded === id) return; loaded = id; const p = project(id), f = document.createElement('iframe'); win.className = ''; win.style.backgroundImage = `url(img/${id}-${innerWidth < 700 ? 'm' : 'd'}.webp?v=3)`;
+    if (loaded === id) return; loaded = id; const p = project(id), f = document.createElement('iframe'); win.className = ''; win.style.backgroundImage = `url(img/${id}-${innerWidth < 700 ? 'm' : 'd'}.webp?v=4)`;
     f.title = p.name + ' website'; f.allow = 'fullscreen'; f.onload = () => setTimeout(() => f.isConnected && win.classList.add('ready'), p.wait || 500); f.src = p.url; win.replaceChildren(f);
   }
   async function enter(id) {
@@ -142,8 +142,8 @@
   // the site runs on the open pages, then grows out of them to fill the screen
   if (LIB) LIB.onspread = r => {
     if (visit.classList.contains('open')) return; const on = !!r && loaded === now; if (visit.classList.contains('peek') !== on) { visit.classList.toggle('peek', on); visit.inert = !(on && !touch); LIB.rest(on); } if (!on) return;
-    const w = innerWidth, h = innerHeight - 60, k = Math.max(r.w / w, r.h / h), x = r.x + (r.w - w * k) / 2, cx = (w * k - r.w) / 2 / k, cy = (h * k - r.h) / k;
-    win.style.cssText = win.style.cssText.replace(/(transform|clip-path):[^;]*;?/g, '') + `transform:translate(${x.toFixed(2)}px,${r.y.toFixed(2)}px) scale(${k.toFixed(5)});clip-path:inset(0 ${cx.toFixed(1)}px ${Math.max(0, cy).toFixed(1)}px ${cx.toFixed(1)}px)`;
+    const w = innerWidth, h = innerHeight - 60, k = Math.max(r.w / w, r.h / h), x = r.x + (r.w - w * k) / 2, cx = (w * k - r.w) / 2 / k, cy = Math.max(0, (h * k - r.h) / k), up = Math.min(cy, h * (w < 700 && project(now).peek || 0));
+    win.style.cssText = win.style.cssText.replace(/(transform|clip-path):[^;]*;?/g, '') + `transform:translate(${x.toFixed(2)}px,${(r.y - up * k).toFixed(2)}px) scale(${k.toFixed(5)});clip-path:inset(${up.toFixed(1)}px ${cx.toFixed(1)}px ${(cy - up).toFixed(1)}px ${cx.toFixed(1)}px)`;
   };
   function leave() { visit.classList.remove('open'); visit.inert = true; rest.forEach(e => e.inert = false); root.classList.remove('inside'); page.classList.remove('away'); LIB?.pose(now); if (loaded !== now) { loaded = ''; win.replaceChildren(); if (!touch) wake(page.querySelector('.tome.open .live-site, .one .live-site')); } back?.focus?.({ preventScroll: true }); }
   const shut = () => { if (!visit.classList.contains('open')) return; leave(); if (history.state?.visit) history.back(); };
