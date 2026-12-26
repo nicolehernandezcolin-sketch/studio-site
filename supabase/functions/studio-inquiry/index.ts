@@ -10,7 +10,7 @@ const cors = {
 };
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
-const LIMITS: Record<string, number> = { business: 60, name: 80, email: 160, need: 60, colour: 20, shape: 20, message: 4000 };
+const LIMITS: Record<string, number> = { business: 60, name: 80, email: 160, need: 60, message: 4000 };
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
   if (!d.business || !d.name || !d.message || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(d.email))
     return reply({ ok: false, error: "Missing or invalid fields" }, 422);
 
-  const text = `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\nTheir door: ${d.colour}, ${d.shape}\n\n${d.message}\n\nReply to this email to write back to ${d.name}.`;
+  const text = `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\n\n${d.message}\n\nReply to this email to write back to ${d.name}.`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },

@@ -1,6 +1,6 @@
 # Web design portfolio
 
-A 3D walk past five doors. Each opens the real website inside the page, and the last leads to an inquiry form. No build step: `python3 -m http.server`, then open http://localhost:8000.
+A 3D walk past five doors. Each opens the real website inside the page, and the walk ends at a door-shaped inquiry form. No build step: `python3 -m http.server`, then open http://localhost:8000.
 
 - `projects.js`: project words, links, colors and order, plus the form's inbox and endpoint. Start here.
 - `img/`: project pictures, one for computers (`-d`) and one for phones (`-m`). They stand in until the live site

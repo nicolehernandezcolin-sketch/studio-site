@@ -1,11 +1,10 @@
-// The 3D walk: one room per project, a door in every far wall, and a last door the visitor designs.
+// The 3D walk: one room per project, a door in every far wall, and a sunset meadow at the end, where the inquiry form is the door.
 {
   const T = window.THREE, root = document.documentElement, cv = document.getElementById('world');
   let gl = null;
   try { if (T && !matchMedia('(prefers-reduced-motion: reduce)').matches) gl = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch {}
   if (gl) {
     root.classList.add('live');
-    window.dispatchEvent(new Event('yours'));
     const $ = i => document.getElementById(i), N = PROJECTS.length;
     const GAP = 16, FROM = 12, EYE = 2.1, FOV = 45, PH = 5.6, PD = PH / 2 / Math.tan(FOV * Math.PI / 360);
     const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -49,8 +48,8 @@
     function build(p, i) {
       const g = new T.Group(), z = -i * GAP, w = p.id === 'yours' ? K.yours(p) : K[p.id]; g.position.z = z;
       const floor = put(g, plane, clay(w.ground, { roughness: .9, transparent: !!w.mirror, opacity: w.mirror || 1 }), 0, 0, GAP / 2 + 2, 70, GAP + 4, 1); floor.rotation.x = -Math.PI / 2; floor.castShadow = false;
-      const s = new T.Shape(); s.moveTo(-30, -1); s.lineTo(30, -1); s.lineTo(30, 16); s.lineTo(-30, 16); s.closePath(); s.holes.push(outline(p.shape, .1, new T.Path()));
-      put(g, new T.ShapeGeometry(s, 40), lit('#fff', { map: skyTex(w.sky), fog: false }));
+      const s = new T.Shape(); s.moveTo(-30, -1); s.lineTo(30, -1); s.lineTo(30, 16); s.lineTo(-30, 16); s.closePath(); if (p.id !== 'yours') s.holes.push(outline(p.shape, .1, new T.Path()));
+      const back = put(g, new T.ShapeGeometry(s, 40), lit('#fff', { map: skyTex(w.sky), fog: false }));
       const jamb = clay(w.frame, { roughness: .6 }); put(g, solid(ring(p.shape, .26), .66, .03), jamb, 0, 0, -.5);
       if (w.neon) { put(g, new T.ShapeGeometry(ring(p.shape, .31, .265), 40), lit(w.neon, { fog: false }), 0, 0, .21); put(g, new T.ShapeGeometry(ring(p.shape, .02, -.02), 40), lit(w.neon, { fog: false }), 0, 0, .2); glow(g, w.neon, 0, 2.1, .05, 9, .22); }
       const trim = new T.Group(); w.dress(trim, outline, p.shape); g.add(trim);
@@ -72,15 +71,15 @@
       const spill = new T.Mesh(plane, new T.MeshBasicMaterial({ map: spillTex, color: w.glow, transparent: true, depthWrite: false, opacity: 0, blending: T.AdditiveBlending, fog: false })); spill.rotation.x = -Math.PI / 2; spill.position.set(0, .03, 3.6); spill.scale.set(8.4, 7, 1); g.add(spill);
       const lamp = new T.PointLight(w.glow, 0, 11, 1.6); lamp.position.set(.5, 2.2, .05); g.add(lamp);
       const pic = new T.Mesh(plane, p.id === 'yours' ? new T.MeshBasicMaterial({ transparent: true, fog: false, color: '#fff3c9' }) : hole()); scene.add(g, pic);
+      if (p.id === 'yours') { g.children.forEach(o => { o.visible = o === floor || o === props || o === back; }); } // no 3D door here
       return { p, w, g, z, hinge, props, board, signM, spill, lamp, pic, live, open: 0, floor };
     }
     const lum = c => new T.Color(c).getHSL({}).l;
     const label = r => { r.signM.map?.dispose(); r.signM.map = sign(r.p.sign || r.p.name || 'Your business', r.p.font || '800 1em Anybody', r.w.ink, lum(r.w.ink) > .5 ? 'rgba(0,10,20,.6)' : 'rgba(255,255,255,.75)'); r.signM.needsUpdate = true; };
-    const yours = () => ({ id: 'yours', ...window.YOURS });
-    const rooms = PROJECTS.map(build); rooms.push(build(yours(), N)); rooms.forEach(label);
+    const rooms = PROJECTS.map(build); rooms.push(build({ id: 'yours', ...LAST }, N)); rooms.forEach(label);
     Promise.allSettled([...PROJECTS.map(p => document.fonts.load(p.font.replace('1em', '100px'), p.sign || p.name)), document.fonts.load('800 100px Anybody')]).then(() => rooms.forEach(label));
 
-    let ease = 1, slow = 0, tick = 0, party = 0, W = 1, H = 1, tall = false, still = 0, facing = -2, since = 0, woke = -1;
+    let ease = 1, slow = 0, tick = 0, W = 1, H = 1, tall = false, still = 0, facing = -2, since = 0, woke = -1;
     function size() {
       const w = innerWidth, h = cv.clientHeight; if (w === W && h === H) return;
       still = 0; W = w; H = h; tall = W / H < .85; cam.aspect = W / H;
@@ -92,14 +91,6 @@
       LIVE.wins.forEach(w => { w.style.width = W + 'px'; w.style.height = H + 'px'; });
     }
     addEventListener('resize', size);
-
-    window.addEventListener('yours', () => {
-      const old = rooms[N], p = yours();
-      if (old.p.sky === p.sky && old.p.shape === p.shape) { if (old.p.name !== p.name) { old.p = p; label(old); } return; }
-      scene.remove(old.g, old.pic); const r = rooms[N] = build(p, N); r.open = 0; r.pic.scale.copy(old.pic.scale); r.board.scale.copy(old.board.scale); label(r);
-      old.g.traverse(o => { if (o.isMesh) { o.material.dispose(); if (!K.shared.has(o.geometry)) o.geometry.dispose(); } }); old.signM.map?.dispose();
-    });
-    window.addEventListener('sent', () => { party = 1; });
 
     // ── the walk ──
     const stops = PROJECTS.map(p => $(p.id)), caps = stops.map(s => s.querySelector('.cap')), dots = [...$('rail').children];
@@ -147,16 +138,16 @@
         if (tall) z += 2.5 * (1 - step(.12, .42, q)) * (q < .42);
         z += r.z; const s = 1 - step(-.75, .12, pos);
         if (tall) oy = -.2 * s; else ox = -.23 * s; oy = Math.min(oy, -.055 * (1 - step(.3, .54, q)) - .055 * step(.86, .99, q));
-      } else { const s = q; oy = mix(-.055, tall ? -.19 : -.06, s); if (tall) z += 2.5; else ox = -.23 * s; }
+      } else { oy = -.055; if (tall) z += 2.5; }
 
-      const open = last ? (party ? 1 : .16 * q) : Math.max(step(.06, .42, q), pos <= .06 ? .3 : .3 * (1 - step(.06, .1, q)), .3);
+      const open = last ? 0 : Math.max(step(.06, .42, q), pos <= .06 ? .3 : .3 * (1 - step(.06, .1, q)), .3);
       r.open += (open - r.open) * (last ? 1 - Math.exp(-dt * 3) : 1);
       r.hinge.rotation.y = -Math.min(1, r.open + (last ? 0 : hover * .16)) * 1.95;
       r.spill.material.opacity = Math.min(1, r.open * 1.5) * .8; r.lamp.intensity = r.open ** 2 * 16 * (last ? 1 : 1 - step(.3, .46, q));
 
       const inside = !last && q > .555, fade = last ? 1 : 1 - step(.85, .98, q);
       const front = !last && q > .98 ? at + 1 : at; // whose window shows
-      rooms.forEach((o, i) => { o.g.visible = i === at ? !(inside && z < r.z - .7) : i === at + 1 && q > .84; o.pic.visible = i === front; o.pic.renderOrder = inside && i === at ? 9 : 0; });
+      rooms.forEach((o, i) => { o.g.visible = i === at ? !(inside && z < r.z - .7) : i === at + 1 && q > .84; o.pic.visible = i === front && i < N; o.pic.renderOrder = inside && i === at ? 9 : 0; });
       if (!last && q > .84) { const n = rooms[at + 1]; n.open = last ? n.open : (at + 1 === N ? 0 : .3); n.hinge.rotation.y = -n.open * 1.95; n.spill.material.opacity = Math.min(1, n.open * 1.5) * .8; n.lamp.intensity = n.open ** 2 * 16; }
       if (tall) { r.pic.scale.x = last ? 4.6 : mix(4.6, PH * W / H * 1.02, step(.25, .5, q)); }
       rooms[0].signM.opacity = tall && at === 0 ? step(-.5, 0, pos) : 1;

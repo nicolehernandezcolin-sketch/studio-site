@@ -1,15 +1,12 @@
 // Page content and the inquiry form. Works with or without the 3D world.
 {
   const $ = i => document.getElementById(i);
-  const light = c => +('0x' + c.slice(1, 3)) > 128;
 
   $('work').innerHTML = PROJECTS.map((p, i) => `<section class="stop" id="${p.id}">
     <picture><source media="(max-width:700px)" srcset="img/${p.id}-m.webp?v=3"><img src="img/${p.id}-d.webp?v=3" alt="${p.name} website" loading="lazy" width="1600" height="1000"></picture>
     <div class="cap" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><p class="k">${p.kind}</p><h2 style='font:${p.font}'>${p.name}</h2><p class="t">${p.text}</p><button type="button" class="in" data-enter="${i}">Go in and look around</button></div></section>`).join('');
   $('arches').innerHTML = BUILDS.map(b => `<a href="${PROJECTS.find(p => p.id === b.id).url}" data-enter="${PROJECTS.findIndex(p => p.id === b.id)}"><div><img src="img/${b.id}-m.webp?v=3" alt="" loading="lazy" width="800" height="1600"></div><h3>${b.name}</h3><p>${b.text}</p></a>`).join('');
   $('rail').innerHTML = PROJECTS.map(p => `<button type="button" data-id="${p.id}" aria-label="Go to ${p.name}" title="${p.name}"><i></i></button>`).join('');
-  $('sw').innerHTML = COLOURS.map((c, i) => `<label title="${c.name}"><input type="radio" name="colour" id="col-${i}" value="${c.name}" aria-label="${c.name}"${i ? '' : ' checked'}><span style="--a:linear-gradient(${c.sky});--b:${c.door}"></span></label>`).join('');
-  $('seg').innerHTML = SHAPES.map((s, i) => `<label><input type="radio" name="shape" id="shape-${i}" value="${s}"${i ? '' : ' checked'}><span>${s}</span></label>`).join('');
 
   // ── the real sites ──
   // Each has a window: a still picture with the running site on top. world.js lines it up behind its door,
@@ -50,17 +47,9 @@
   if (history.state?.visit !== undefined) history.replaceState(null, '');
 
   const form = $('form'), status = $('status'), send = $('send');
-  const pick = () => {
-    const c = COLOURS.find(c => c.name === form.colour.value) || COLOURS[0];
-    $('start').style.background = document.documentElement.classList.contains('live') ? '' : `linear-gradient(${c.sky})`;
-    $('start').classList.toggle('dark', light(c.ink));
-    window.YOURS = { ...c, shape: form.shape.value, name: form.business.value.trim() };
-    window.dispatchEvent(new Event('yours'));
-  };
-  form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); pick(); });
-  pick();
+  form.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 
-  const body = d => `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\nTheir door: ${d.colour}, ${d.shape.toLowerCase()}\n\n${d.message}`;
+  const body = d => `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\n\n${d.message}`;
   form.addEventListener('submit', async e => {
     e.preventDefault();
     $('plan-b').hidden = true;
@@ -74,7 +63,7 @@
       const out = await r.json();
       if (!r.ok || !out.ok) throw 0;
       status.textContent = `Thank you, ${d.name.split(' ')[0]}. Your inquiry is in my inbox and I'll write back to ${d.email}.`;
-      form.message.value = ''; window.dispatchEvent(new Event('sent'));
+      form.message.value = '';
     } catch {
       $('mailto').href = `mailto:${INBOX}?subject=${encodeURIComponent('Website inquiry from ' + d.business)}&body=${encodeURIComponent(body(d))}`;
       $('copy').onclick = async () => { try { await navigator.clipboard.writeText(body(d)); status.textContent = `Copied. Paste it into an email to ${INBOX}.`; } catch { status.textContent = `Couldn't copy it here. Please write to ${INBOX}.`; } };

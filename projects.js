@@ -27,16 +27,8 @@ const BUILDS = [
   { id: 'music', name: 'Artist and launch pages', text: 'One strong idea for a release, an opening or a big announcement.' }
 ];
 
-// The door visitors design for themselves: sky from top to horizon, ground, door, lettering.
-const COLOURS = [
-  { name: 'Dusk', sky: ['#4b2d82', '#c86fb0', '#ffc9a3'], ground: '#a765b8', door: '#ff6a4d', ink: '#fff6e6' },
-  { name: 'Morning', sky: ['#7cc4ef', '#ffd9d0', '#fff1c4'], ground: '#f2b7a0', door: '#0f7f78', ink: '#2a1430' },
-  { name: 'Golden hour', sky: ['#e8572f', '#ff9d3f', '#ffe08a'], ground: '#ef8a34', door: '#8a1747', ink: '#3b0d1e' },
-  { name: 'Deep sea', sky: ['#04263f', '#0b6a86', '#6fe0cf'], ground: '#0c5f7d', door: '#ffcb3d', ink: '#eafff8' },
-  { name: 'Orchard', sky: ['#2f7f6b', '#9fce7d', '#fff2b8'], ground: '#5fa653', door: '#ff8fae', ink: '#0f3328' },
-  { name: 'Midnight', sky: ['#07061a', '#1c1b58', '#6a4bb8'], ground: '#1d1a4f', door: '#ffe3a6', ink: '#fff6e6' }
-];
-const SHAPES = ['Arch', 'Round', 'Square'];
+// The landscape around the inquiry form: sky from top to horizon, ground, flowers.
+const LAST = { sky: ['#4b2d82', '#c86fb0', '#ffc9a3'], ground: '#a765b8', door: '#ff6a4d', ink: '#fff6e6', shape: 'Arch' };
 
 // Where the form goes. The mailer in supabase/functions/studio-inquiry emails INBOX.
 // If it can't be reached, visitors get the same message ready to send from their own email.

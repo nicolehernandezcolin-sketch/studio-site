@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314102a'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;600&family=Elsie+Swash+Caps:wght@900&family=Bagel+Fat+One&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Pinyon+Script&family=Unbounded:wght@900&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#start">Skip to the inquiry form</a>
@@ -58,29 +58,23 @@
   </section>
 
   <section class="start" id="start">
-    <div class="pitch">
-      <h2>The next door is yours</h2>
-      <p>Put your name on it, choose a sky, then tell me what's behind it.</p>
-    </div>
-    <form id="form" novalidate>
+    <div class="door"><i class="knob" aria-hidden="true"></i>
+    <form id="form" novalidate aria-labelledby="ask">
+      <div class="pitch"><h2 id="ask">Work with me</h2><p>Tell me about your business and what you'd love people to feel.</p></div>
       <div class="field"><label for="biz">Business name</label><input id="biz" name="business" autocomplete="organization" maxlength="60" required></div>
-      <div class="pair">
-        <fieldset><legend>Your sky</legend><div class="sw" id="sw"></div></fieldset>
-        <fieldset><legend>Door shape</legend><div class="seg" id="seg"></div></fieldset>
-      </div>
       <div class="pair">
         <div class="field"><label for="who">Your name</label><input id="who" name="name" autocomplete="name" maxlength="80" required></div>
         <div class="field"><label for="mail">Email</label><input id="mail" name="email" type="email" autocomplete="email" maxlength="160" required></div>
       </div>
       <div class="field"><label for="need">What do you need?</label>
         <select id="need" name="need"><option>A new immersive website</option><option>A redesign of my current site</option><option>An online shop</option><option>An event or ticketing site</option><option>A launch page</option><option>Not sure yet</option></select></div>
-      <div class="field"><label for="msg">Tell me about it</label><textarea id="msg" name="message" rows="4" maxlength="4000" required></textarea></div>
+      <div class="field"><label for="msg">Your ideas and requests</label><textarea id="msg" name="message" rows="4" maxlength="4000" required></textarea></div>
       <div class="hp" aria-hidden="true"><label for="fax">Leave this empty</label><input id="fax" name="company_fax" tabindex="-1" autocomplete="off"></div>
       <button class="btn" id="send">Send inquiry</button>
       <p id="status" role="status"></p>
       <div id="plan-b" hidden><a class="btn" id="mailto" href="mailto:inquiries@nicolehernandez.co">Open it in my email</a><button type="button" class="btn line" id="copy">Copy message</button></div>
       <p class="direct">Or write to <a href="mailto:inquiries@nicolehernandez.co">inquiries@nicolehernandez.co</a></p>
-    </form>
+    </form></div>
   </section>
 </main>
 <footer><p>Nicole Hernandez, San Diego</p><p><a href="mailto:inquiries@nicolehernandez.co">inquiries@nicolehernandez.co</a></p></footer>
@@ -89,11 +83,11 @@
 <div id="visit" role="dialog" aria-modal="true" aria-labelledby="visit-name" inert>
   <div class="bar"><button type="button" id="visit-back">Back to the doors</button><b id="visit-name"></b><span><a id="visit-out" target="_blank" rel="noopener">New tab</a><button type="button" id="visit-like">I want one like this</button></span></div>
 </div>
-<script src="projects.js?v=3"></script>
-<script src="site.js?v=3"></script>
+<script src="projects.js?v=4"></script>
+<script src="site.js?v=4"></script>
 <script src="three.min.js"></script>
-<script src="worlds.js?v=3"></script>
-<script src="world.js?v=3"></script>
+<script src="worlds.js?v=4"></script>
+<script src="world.js?v=4"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
