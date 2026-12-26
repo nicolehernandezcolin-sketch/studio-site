@@ -1,8 +1,9 @@
 // Emails website inquiries from the studio portfolio to INBOX, with reply-to set to the sender.
-// Needs the RESEND_API_KEY secret. STUDIO_FROM must be on a domain verified in Resend.
+// Needs a Resend sending key for nicolehernandez.co, saved as one of the secret names in KEY. STUDIO_FROM must be on a domain verified in Resend.
 // Deploy: supabase functions deploy studio-inquiry --no-verify-jwt
 const INBOX = "inquiries@nicolehernandez.co";
 const FROM = Deno.env.get("STUDIO_FROM") ?? "Website inquiries <studio@nicolehernandez.co>";
+const KEY = Deno.env.get("UPATED_RESEND_API_KEY") ?? Deno.env.get("UPDATED_RESEND_API_KEY") ?? Deno.env.get("RESEND_API_KEY"); // first name is spelled as saved
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type",
@@ -29,7 +30,7 @@ Deno.serve(async (req: Request) => {
   const text = `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\n\n${d.message}\n\nReply to this email to write back to ${d.name}.`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: FROM, to: [INBOX], reply_to: d.email, subject: `Website inquiry from ${d.business}`, text }),
   });
   if (!res.ok) { console.error("Resend", res.status, await res.text()); return reply({ ok: false, error: "Not sent" }, 502); }
