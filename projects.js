@@ -33,4 +33,4 @@ const LAST = { sky: ['#4b2d82', '#c86fb0', '#ffc9a3'], ground: '#a765b8', door: 
 // Where the form goes. The mailer in supabase/functions/studio-inquiry emails INBOX.
 // If it can't be reached, visitors get the same message ready to send from their own email.
 const INBOX = 'inquiries@nicolehernandez.co';
-const ENDPOINT = 'https://valeivzqquetjjhspgjk.supabase.co/functions/v1/studio-inquiry';
+const ENDPOINT = 'https://urzzppzbcpusosxzmgsw.supabase.co/functions/v1/studio-inquiry';

@@ -2,7 +2,7 @@
 // Needs the RESEND_API_KEY secret. STUDIO_FROM must be on a domain verified in Resend.
 // Deploy: supabase functions deploy studio-inquiry --no-verify-jwt
 const INBOX = "inquiries@nicolehernandez.co";
-const FROM = Deno.env.get("STUDIO_FROM") ?? "Website inquiries <studio@nexusglobal.info>";
+const FROM = Deno.env.get("STUDIO_FROM") ?? "Website inquiries <studio@nicolehernandez.co>";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type",
