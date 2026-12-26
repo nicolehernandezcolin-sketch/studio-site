@@ -1,4 +1,4 @@
-// Emails website inquiries from the studio portfolio to INBOX (reply-to: the sender), then emails the sender their Muse Card.
+// Emails website inquiries from the studio portfolio to INBOX (reply-to: the sender), laid out as The First Page, then emails the sender their Muse Card.
 // Needs a Resend sending key for nicolehernandez.co, saved as one of the secret names in KEY. STUDIO_FROM must be on a domain verified in Resend.
 // Deploy: supabase functions deploy studio-inquiry --no-verify-jwt
 const INBOX = "inquiries@nicolehernandez.co";
@@ -23,30 +23,53 @@ const send = (body: unknown, once?: string) => fetch("https://api.resend.com/ema
 });
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-// The card goes to an address nobody has confirmed, so it never repeats the message, and names can't carry a link.
 const plain = (s: string) => s.replace(/[^\p{L}\p{M}\p{N} '&,-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 50);
 
-function card(d: Record<string, string>, no: string, date: string) {
-  const name = plain(d.name) || "Friend", business = plain(d.business), first = name.split(" ")[0], need = NEEDS.includes(d.need) ? d.need : "Not sure yet";
-  const type = "font-family:'Courier New',Courier,monospace", serif = "font-family:Gloock,Georgia,'Times New Roman',serif", sans = "font-family:Figtree,Arial,sans-serif";
-  const row = (k: string, v: string) => `<tr><td width="116" valign="bottom" style="${sans};font-size:15px;font-weight:bold;color:#a81f37;padding:13px 8px 5px 0;border-bottom:2px solid #7f9dc4">${k}</td><td valign="bottom" style="${type};font-size:18px;line-height:23px;color:#1b2a6b;padding:13px 0 5px;border-bottom:2px solid #7f9dc4">${esc(v)}</td></tr>`;
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>Your Muse Card</title></head>
-<body style="margin:0;padding:0;background:#2a1230"><div style="display:none;max-height:0;overflow:hidden">Your inquiry is in my inbox, and here is your card.</div>
+const type = "font-family:'Courier New',Courier,monospace", serif = "font-family:Gloock,Georgia,'Times New Roman',serif", sans = "font-family:Figtree,Arial,sans-serif";
+const p = (s: string) => `<p style="margin:0 0 14px">${s}</p>`;
+const button = (href: string, label: string) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px"><tr><td bgcolor="#a81f37" style="border-radius:8px"><a href="${href}" style="display:inline-block;padding:14px 26px;${sans};font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none">${label}</a></td></tr></table>`;
+
+// The card both emails share. `rows` are plain text; `below` and `foot` are HTML.
+function layout(o: { head: string; label: string; title: string; peek: string; rows: string[][]; no: string; date: string; stamp: string; below: string; foot: string }) {
+  const row = ([k, v]: string[]) => `<tr><td width="98" valign="bottom" style="${sans};font-size:15px;font-weight:bold;color:#a81f37;padding:13px 8px 5px 0;border-bottom:2px solid #7f9dc4">${k}</td><td valign="bottom" style="${type};font-size:18px;line-height:23px;color:#1b2a6b;padding:13px 0 5px;border-bottom:2px solid #7f9dc4;word-break:break-word">${esc(v)}</td></tr>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${esc(o.title)}</title></head>
+<body style="margin:0;padding:0;background:#2a1230"><div style="display:none;max-height:0;overflow:hidden">${esc(o.peek)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#2a1230"><tr><td align="center" style="padding:36px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px"><tr><td bgcolor="#fff6dc" style="background:#fff6dc;border-radius:16px;padding:9px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:3px solid #c22f45;border-radius:9px"><tr><td style="padding:22px 22px 24px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-bottom:5px double #c22f45;padding-bottom:12px;color:#a81f37"><div style="${sans};font-size:15px;font-weight:bold">The studio of Nicole Hernandez</div><h1 style="margin:2px 0 0;${serif};font-size:40px;line-height:44px;font-weight:normal">Muse Card</h1></td>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-bottom:5px double #c22f45;padding-bottom:12px;color:#a81f37"><div style="${sans};font-size:15px;font-weight:bold">The studio of Nicole Hernandez</div><h1 style="margin:2px 0 0;${serif};font-size:36px;line-height:42px;font-weight:normal">${o.head}</h1></td>
 <td width="46" align="right" valign="middle" style="border-bottom:5px double #c22f45;padding-bottom:12px"><div style="width:26px;height:26px;border-radius:50%;background:#2a1230;border:6px solid #f0dcae;font-size:0;line-height:0">&nbsp;</div></td></tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${row("Name", name)}${business ? row("Business", business) : ""}${row("Dreaming up", need)}${row("Date", date)}</table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td valign="bottom" style="${type};font-size:15px;font-weight:bold;color:#1b2a6b">No. ${no}</td>
-<td align="right"><div style="display:inline-block;border:4px solid #c22f45;border-radius:10px;padding:7px 14px 5px;color:#c22f45;${type};font-weight:bold;font-size:15px;line-height:19px;text-align:center;transform:rotate(-7deg)"><span style="font-size:23px;line-height:27px">RECEIVED</span><br>${date}</div></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${o.rows.map(row).join("")}</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td valign="bottom" style="${type};font-size:14px;line-height:19px;font-weight:bold;color:#1b2a6b;white-space:nowrap">${o.label}<br>${o.no}</td>
+<td align="right"><div style="display:inline-block;border:4px solid #c22f45;border-radius:10px;padding:7px 14px 5px;color:#c22f45;${type};font-weight:bold;font-size:15px;line-height:19px;text-align:center;white-space:nowrap;transform:rotate(-7deg)"><span style="font-size:23px;line-height:27px">${o.stamp}</span><br>${o.date}</div></td></tr></table>
 </td></tr></table></td></tr>
 <tr><td style="height:20px;font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td bgcolor="#fffaf0" style="background:#fffaf0;border-radius:14px;padding:28px 30px 30px;${sans};font-size:17px;line-height:26px;color:#1d0f2b"><p style="margin:0 0 14px">Hi ${esc(first)},</p><p style="margin:0 0 14px">Thank you for stopping by the library. Your inquiry is in my inbox. I'll read it myself and write back to you here.</p><p style="margin:0 0 14px">Thought of something else? Just reply to this email.</p><p style="margin:0 0 24px">Nicole</p>
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#a81f37" style="border-radius:8px"><a href="${SITE}" style="display:inline-block;padding:14px 26px;${sans};font-size:17px;font-weight:bold;color:#ffffff;text-decoration:none">Back to the library</a></td></tr></table></td></tr>
-<tr><td align="center" style="padding:20px 10px 0;${sans};font-size:14px;line-height:21px;color:#e9d6c4">You're getting this because this address was entered at studio.nicolehernandez.co. If that wasn't you, you can ignore it.</td></tr>
+<tr><td bgcolor="#fffaf0" style="background:#fffaf0;border-radius:14px;padding:28px 30px 30px;${sans};font-size:17px;line-height:26px;color:#1d0f2b;word-break:break-word">${o.below}</td></tr>
+<tr><td align="center" style="padding:20px 10px 0;${sans};font-size:14px;line-height:21px;color:#e9d6c4">${o.foot}</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `MUSE CARD\nThe studio of Nicole Hernandez\n\nName: ${name}\n${business ? `Business: ${business}\n` : ""}Dreaming up: ${need}\nDate: ${date}\nNo. ${no}\n\nHi ${first},\n\nThank you for stopping by the library. Your inquiry is in my inbox. I'll read it myself and write back to you here.\n\nThought of something else? Just reply to this email.\n\nNicole\n${SITE}\n\nYou're getting this because this address was entered at studio.nicolehernandez.co. If that wasn't you, you can ignore it.`;
+}
+
+// For Nicole: everything they wrote.
+function inquiry(d: Record<string, string>, no: string, date: string) {
+  const first = d.name.split(" ")[0];
+  const html = layout({
+    head: "The First Page", label: "Muse Card", title: "A new first page", peek: d.message.slice(0, 140), no, date, stamp: "NEW MUSE",
+    rows: [["Name", d.name], ["Business", d.business], ["Email", d.email], ["Dreaming up", d.need], ["Date", date]],
+    below: `<h2 style="margin:0 0 12px;${serif};font-size:27px;line-height:32px;font-weight:normal;color:#a81f37">What they wrote</h2><div style="${type};font-size:18px;line-height:28px;color:#1b2a6b">${esc(d.message).replace(/\r?\n/g, "<br>")}</div>${button(`mailto:${encodeURIComponent(d.email)}?subject=${encodeURIComponent("Your first page")}`, `Write back to ${esc(first)}`)}`,
+    foot: `Or just hit reply. It goes straight to ${esc(first)}.`,
+  });
+  const text = `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nDreaming up: ${d.need}\n\n${d.message}\n\nMuse Card No. ${no}\nReply to this email to write back to ${d.name}.`;
+  return { from: FROM, to: [INBOX], reply_to: d.email, subject: `A new first page: ${d.name} from ${d.business}`, html, text };
+}
+
+// For the sender. It goes to an address nobody has confirmed, so it never repeats the message, and names can't carry a link.
+function card(d: Record<string, string>, no: string, date: string) {
+  const name = plain(d.name) || "Friend", business = plain(d.business), first = name.split(" ")[0], need = NEEDS.includes(d.need) ? d.need : "Not sure yet";
+  const why = "You're getting this because this address was entered at studio.nicolehernandez.co. If that wasn't you, you can ignore it.";
+  const lines = ["Thank you for writing your first page. It's in my inbox, and this Muse Card is yours to keep. I'll read every word myself and write back to you here.", "Thought of something else? Just reply to this email.", "Nicole"];
+  const rows = [["Name", name], ...(business ? [["Business", business]] : []), ["Dreaming up", need], ["Date", date]];
+  const html = layout({ head: "Muse Card", label: "No.", title: "Your Muse Card", peek: "Your first page is in my inbox, and this card is yours to keep.", rows, no, date, stamp: "RECEIVED", below: p(`Hi ${esc(first)},`) + lines.map(p).join("") + button(SITE, "Back to the library"), foot: why });
+  const text = `MUSE CARD\nThe studio of Nicole Hernandez\n\n${rows.map((r) => r.join(": ")).join("\n")}\nNo. ${no}\n\nHi ${first},\n\n${lines.join("\n\n")}\n${SITE}\n\n${why}`;
   return { from: CARD_FROM, to: [d.email], reply_to: INBOX, subject: `Your Muse Card, ${first}`, html, text };
 }
 
@@ -67,14 +90,13 @@ Deno.serve(async (req: Request) => {
   const now = new Date(), zone = { timeZone: "America/Los_Angeles" };
   const date = now.toLocaleDateString("en-US", { ...zone, month: "short", day: "numeric", year: "numeric" });
   const no = now.toLocaleString("en-CA", { ...zone, year: "2-digit", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).replace(/\D/g, "").replace(/^(\d{6})/, "$1-");
-  const text = `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\n\n${d.message}\n\nMuse Card No. ${no}\nReply to this email to write back to ${d.name}.`;
-  const res = await send({ from: FROM, to: [INBOX], reply_to: d.email, subject: `Website inquiry from ${d.business}`, text });
+  const res = await send(inquiry(d, no, date));
   if (!res.ok) { console.error("Resend", res.status, await res.text()); return reply({ ok: false, error: "Not sent" }, 502); }
 
   // One card per address per day: Resend refuses a second email with the same key for 24 hours. The inquiry counts as sent either way.
   try {
     const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(d.email.toLowerCase())))].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
-    const c = await send(card(d, no, date), `muse-card-${hash}`);
+    const c = await send(card(d, no, date), `first-page-${hash}`);
     if (!c.ok) console.error("Card", c.status, await c.text());
   } catch (e) { console.error("Card", String(e)); }
   return reply({ ok: true, card: no });

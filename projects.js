@@ -33,7 +33,7 @@ const BUILDS = [
     more: 'A single idea, carried all the way through: a vintage TV that changes channels, a contact form that is really a letter.' }
 ];
 const STEPS = [
-  { name: 'You fill in your Muse Card', text: "It covers the basics: who you are, what you do, and what you'd like to build. A few honest lines is plenty." },
+  { name: 'You write the first page', text: "It covers the basics: who you are, what you do, and what you'd like to build. A few honest lines is plenty, and you get a Muse Card back to keep." },
   { name: 'We have a discovery call', text: 'This is the deeper conversation, where I get to know your brand before I design anything.' },
   { name: 'I put your brand on paper', text: 'I study everything you shared and turn it into one clear picture of your brand: the mission, the objectives, the colors, the imagery and the design choices. You tell me what feels right and what feels off.' },
   { name: 'You walk through a first scene', text: 'I build one real, moving piece of your site early, so you react to something you can touch instead of a flat mock-up.' },

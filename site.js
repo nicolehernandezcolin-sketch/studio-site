@@ -40,10 +40,10 @@
       <div class="tomes">${BUILDS.map((b, i) => { const p = project(b.see); return `<article class="tome" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><button type="button" class="spine" aria-expanded="false" aria-controls="tome-${i}"><img src="img/${p.id}-m.webp?v=3" alt=""><span>${b.name}</span></button>
         <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a><a class="on" href="#${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
     process: { name: 'How it goes', room: 'read', html: () => `<div class="flow">${book(
-      `<h1>How it goes</h1>${stage(0)}<div class="mini lib" aria-hidden="true"><b>Muse Card</b><i class="hole"></i><p>Your name</p><p>Your business</p><p>Your ideas</p></div>`, `${stage(1)}<dl class="talk">${TALK.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`, 'steps')}
+      `<h1>How it goes</h1>${stage(0)}<div class="mini lib" aria-hidden="true"><b>The First Page</b><i class="hole"></i><p>Your name</p><p>Your business</p><p>Your ideas</p></div>`, `${stage(1)}<dl class="talk">${TALK.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`, 'steps')}
       ${LIB ? `<section class="book look"><div class="leaf l"><h2>What draws you in?</h2><p>On the call we talk about the colors and imagery that inspire you. Try a few here and watch the window change.</p>
         ${[['imagery', 'Imagery'], ['colors', 'Colors']].map(([k, n]) => `<fieldset><legend>${n}</legend>${LOOKS[k].map((o, i) => `<label class="pick"><input type="radio" name="${k}" value="${i}"${i === 1 ? ' checked' : ''}>${k === 'colors' ? `<i>${o.slice(2, 6).map(c => `<b style="background:${c}"></b>`).join('')}</i>` : ''}<span>${k === 'colors' ? o[0] : o[1]}</span></label>`).join('')}</fieldset>`).join('')}
-        <p class="acts"><button type="button" class="btn" id="keep-look">Add this to my card</button></p></div><div class="leaf r"><div class="pane" id="pane" role="img"></div></div></section>` : ''}
+        <p class="acts"><button type="button" class="btn" id="keep-look">Add this to my first page</button></p></div><div class="leaf r"><div class="pane" id="pane" role="img"></div></div></section>` : ''}
       ${book(stage(2) + stage(3), `${stage(4)}<p class="acts"><a class="btn" href="#start">Start a project</a></p>`, 'steps last')}</div>` },
     start: { name: 'Start a project', room: 'read', html: () => $('t-start').innerHTML }
   };
@@ -125,11 +125,11 @@
   $('visit-back').onclick = shut; $('visit-like').onclick = () => { shut(); setTimeout(() => location.hash = 'start', 80); };
   if (history.state?.visit) history.replaceState(null, '');
 
-  // ── the inquiry form is a Muse Card; sending it stamps the card and gives the visitor their own ──
+  // ── the inquiry form is The First Page; sending it gives the visitor a stamped Muse Card ──
   const today = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   function member(d, no) {
     page.innerHTML = $('t-member').innerHTML; const put = (k, v) => { page.querySelector(`[data-k=${k}]`).textContent = v; };
-    put('name', d.name); put('business', d.business); put('need', d.need); put('date', today()); put('stamp', today()); put('no', no ? 'No. ' + no : ''); put('hi', `Thank you, ${d.name.split(' ')[0]}. Your Muse Card is ready.`); put('mail', d.email);
+    put('name', d.name); put('business', d.business); put('need', d.need); put('date', today()); put('stamp', today()); put('no', no ? 'No. ' + no : ''); put('hi', `Thank you, ${d.name.split(' ')[0]}. Your first page is written.`); put('mail', d.email);
     scrollTo(0, 0); page.focus({ preventScroll: true });
   }
   function wire() {
