@@ -48,6 +48,12 @@ const TALK = [
   ['Your objectives', 'What the website needs to do for the business.'],
   ['Your inspiration', 'The colors, imagery, elements and design choices you keep coming back to.']
 ];
+// The window above The First Page changes with what someone is dreaming up. The emails use the same six (img/mail).
+const DREAMS = {
+  'A new immersive website': ['sun', '#0f4a3c', '#f0752c', '#ffd45e', '#3f9c5a', '#fff0b8'], 'A redesign of my current site': ['rose', '#4a1238', '#d9356e', '#ffb3c0', '#8a3fb0', '#ffe3a0'],
+  'An online shop': ['rose', '#0f4a3c', '#e8792f', '#ffc9a0', '#2f9e7a', '#ffd873'], 'An event or ticketing site': ['star', '#24124f', '#7a3fd8', '#e6b8ff', '#e0528f', '#ffc95c'],
+  'A launch page': ['planet', '#10295c', '#d9466f', '#ffd45e', '#2b7fd0', '#fff0b8'], 'Not sure yet': ['moon', '#10295c', '#2b7fd0', '#a4e3ee', '#22a39c', '#ffd9a8']
+};
 const LOOKS = {
   imagery: [['sun', 'Sunburst'], ['rose', 'Flower'], ['moon', 'Moon and sea'], ['star', 'Starlight']],
   colors: [['Citrus grove', '#0f4a3c', '#f0752c', '#ffd45e', '#3f9c5a', '#fff0b8'], ['Berry garden', '#4a1238', '#d9356e', '#ffb3c0', '#8a3fb0', '#ffe3a0'], ['Deep sea', '#10295c', '#2b7fd0', '#a4e3ee', '#22a39c', '#ffd9a8'], ['Velvet night', '#24124f', '#7a3fd8', '#e6b8ff', '#e0528f', '#ffc95c']]

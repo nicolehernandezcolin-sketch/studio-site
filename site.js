@@ -27,10 +27,13 @@
     T.forEach(t => { const s = t.querySelector('.spine'); let h; s.onclick = () => open(t); s.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') h = setTimeout(() => open(t), 140); }); s.addEventListener('pointerleave', () => clearTimeout(h)); }); open(T[0], true);
   }
 
+  const light = (pane, g) => { const old = [...pane.children]; pane.append(g); requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('in'))); setTimeout(() => old.forEach(e => e.remove()), 700); };
+  const dream = need => { const pane = page.querySelector('.crown .pane'), d = DREAMS[need]; if (!LIB || !pane || !d) return;
+    const g = LIB.glass(d[0], d.slice(1)), x = g.getContext('2d'), l = x.createRadialGradient(256, 369, 20, 256, 369, 420); l.addColorStop(0, 'rgba(255,236,180,.5)'); l.addColorStop(1, 'rgba(255,200,130,0)'); x.globalCompositeOperation = 'screen'; x.fillStyle = l; x.fillRect(0, 0, 512, 1024); light(pane, g); }; // lit from behind, like the emails
   // the stained glass window a visitor makes on How it goes, painted by the same hand as the library's own
   function wireLook() {
     const pane = $('pane'), pick = k => LOOKS[k][page.querySelector(`[name=${k}]:checked`).value];
-    const draw = () => { const m = pick('imagery'), c = pick('colors'), g = LIB.glass(m[0], c.slice(1)); pane.setAttribute('aria-label', `A stained glass window: ${m[1]}, in ${c[0]} colors`); const old = [...pane.children]; pane.append(g); requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('in'))); setTimeout(() => old.forEach(e => e.remove()), 700); };
+    const draw = () => { const m = pick('imagery'), c = pick('colors'), g = LIB.glass(m[0], c.slice(1)); pane.setAttribute('aria-label', `A stained glass window: ${m[1]}, in ${c[0]} colors`); light(pane, g); };
     page.querySelectorAll('.look input').forEach(i => i.onchange = draw); draw();
     $('keep-look').onclick = () => { const line = `What draws me in: ${pick('imagery')[1].toLowerCase()} imagery, ${pick('colors')[0].toLowerCase()} colors.`; draft.message = [line, (draft.message || '').replace(/^What draws me in:.*\n*/, '')].filter(Boolean).join('\n'); location.hash = 'start'; };
   }
@@ -131,13 +134,14 @@
   const today = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   function member(d, no) {
     page.innerHTML = $('t-member').innerHTML; const put = (k, v) => { page.querySelector(`[data-k=${k}]`).textContent = v; };
-    put('name', d.name); put('business', d.business); put('need', d.need); put('date', today()); put('stamp', today()); put('no', no ? 'No. ' + no : ''); put('hi', `Thank you, ${d.name.split(' ')[0]}. Your first page is written.`); put('mail', d.email);
+    put('name', d.name); put('business', d.business); put('need', d.need); put('date', today()); put('stamp', today()); put('no', no ? 'No. ' + no : ''); put('hi', `Thank you, ${d.name.split(' ')[0]}. Your first page is written.`); put('mail', d.email); dream(d.need);
     scrollTo(0, 0); page.focus({ preventScroll: true });
   }
   function wire() {
     page.querySelector('[data-k=today]').textContent = today();
     const form = $('form'), status = $('status'), send = $('send'), keep = ['business', 'name', 'email', 'need', 'message'];
     if (need) { draft.need = need; need = ''; } keep.forEach(k => { if (draft[k]) form.elements[k].value = draft[k]; });
+    dream(form.elements.need.value); form.elements.need.addEventListener('change', e => dream(e.target.value));
     form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); status.textContent = ''; keep.forEach(k => draft[k] = form.elements[k].value); });
     const body = d => `Business: ${d.business}\nName: ${d.name}\nEmail: ${d.email}\nLooking for: ${d.need}\n\n${d.message}`;
     form.addEventListener('submit', async e => {
