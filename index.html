@@ -15,13 +15,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://studio.nicolehernandez.co/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a0d26'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Courier+Prime:wght@400;700&family=Figtree:wght@400;500;600&family=Elsie+Swash+Caps:wght@900&family=Bagel+Fat+One&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=Pinyon+Script&family=Unbounded:wght@900&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=19">
+<link rel="preload" href="projects.js?v=19" as="script"><link rel="preload" href="three.min.js" as="script"><link rel="preload" href="books.js?v=19" as="script"><link rel="preload" href="library.js?v=19" as="script"><link rel="preload" href="site.js?v=19" as="script">
 </head>
 <body>
 <a class="skip" href="#start">Skip to the inquiry form</a>
 <canvas id="world" aria-hidden="true"></canvas>
+<div id="still" aria-hidden="true"></div>
 
 <header>
   <a class="me" href="#home">Nicole Hernandez</a>
@@ -32,6 +33,10 @@
 <nav id="doors" aria-label="Choose one"></nav>
 <div id="turn"><button type="button" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="count" aria-live="polite"></span><button type="button" id="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <main id="page" tabindex="-1"></main>
+<script>
+// the home page shows at once: a picture of the library and the greeting, until the real thing has been built
+if (!location.hash || location.hash === '#home') { document.documentElement.classList.add('live', 'soon'); document.documentElement.classList.toggle('tall', innerWidth / innerHeight < .95); document.getElementById('page').innerHTML = '<section class="welcome"><h1>Websites people walk into</h1><p>I\'m Nicole. I design and build immersive websites for businesses that want to be remembered. Pick a door.</p></section>'; }
+</script>
 
 <div id="visit" role="dialog" aria-modal="true" aria-labelledby="visit-name" inert>
   <div class="bar"><button type="button" id="visit-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Back to the book</button><b id="visit-name"></b><span><a id="visit-out" target="_blank" rel="noopener">New tab</a><button type="button" id="visit-like">I want one like this</button></span></div>
@@ -74,10 +79,8 @@
   </section>
 </template>
 <noscript><p style="color:#fff;padding:120px 24px">This site needs JavaScript. Write to inquiries@nicolehernandez.co and I'll get back to you.</p></noscript>
-<script src="projects.js?v=18"></script>
-<script src="three.min.js"></script>
-<script src="books.js?v=18"></script>
-<script src="library.js?v=18"></script>
-<script src="site.js?v=18"></script>
+<script>
+{ let on = false; const go = () => { if (on) return; on = true; for (const src of ['projects.js?v=19', 'three.min.js', 'books.js?v=19', 'library.js?v=19', 'site.js?v=19']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 400); } // after the first picture is on screen
+</script>
 </body>
 </html>

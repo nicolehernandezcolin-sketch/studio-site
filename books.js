@@ -45,7 +45,7 @@ window.BOOKS = (T, kit) => {
     const front = new T.Group(); o.add(front); const fc = mesh(box, [plain, plain, plain, plain, cM, plain], front); fc.scale.set(W2, H2, .05); fc.position.x = W2 / 2;
     const right = mesh(box, edge), left = mesh(box, edge, front);
     const shot = new T.MeshBasicMaterial({ color: '#fff3da', toneMapped: false }), shotL = shot.clone(); // the website's picture, half on each page
-    loader.load(`img/${p.id}-d.webp?v=4`, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; for (const [m, u] of [[shotL, 0], [shot, .5]]) { const k = t.clone(); k.repeat.set(.5, Math.min(1, 1.6 / (SW * 2 / SH))); k.offset.set(u, 1 - k.repeat.y); k.needsUpdate = true; m.map = k; m.color.set('#fff'); m.needsUpdate = true; } });
+    let asked = false; const pic = () => { if (asked) return; asked = true; loader.load(`img/${p.id}-${Math.min(innerWidth, innerHeight) < 700 ? 's' : 'd'}.webp?v=4`, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; for (const [m, u] of [[shotL, 0], [shot, .5]]) { const k = t.clone(); k.repeat.set(.5, Math.min(1, 1.6 / (SW * 2 / SH))); k.offset.set(u, 1 - k.repeat.y); k.needsUpdate = true; m.map = k; m.color.set('#fff'); m.needsUpdate = true; } }); };
     const margin = new T.MeshBasicMaterial({ map: marginTex, toneMapped: false }), rPage = mesh(plane, margin), lPage = mesh(plane, margin); rPage.scale.set(PW, PH, 1); lPage.scale.set(-PW, PH, 1);
     const rTop = mesh(plane, shot); rTop.scale.set(SW, SH, 1);
     const lTop = mesh(plane, shotL); lTop.scale.set(SW, SH, 1);
@@ -53,7 +53,7 @@ window.BOOKS = (T, kit) => {
     const light = new T.PointLight(ac, 0, 7, 1.5); light.position.set(0, 0, 1.2); o.add(light);
     const halo = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: ac, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); halo.scale.set(9, 7, 1); halo.position.z = -.3; o.add(halo);
     const flash = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: '#fff0c8', transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: T.AdditiveBlending })); flash.scale.set(6, 6, 1); flash.position.z = .6; o.add(flash);
-    return { p, o, home, front, spine, right, left, rTop, lTop, rPage, lPage, flips, light, halo, flash, t: 0, want: 0, lift: 0 };
+    return { p, pic, o, home, front, spine, right, left, rTop, lTop, rPage, lPage, flips, light, halo, flash, t: 0, want: 0, lift: 0 };
   });
 
   // ── embers that drift up around the open book and flicker, and glitter that twinkles near its edges ──
@@ -87,7 +87,7 @@ window.BOOKS = (T, kit) => {
   }
   return {
     group, stand, books, PW, PH, SW, SH, TOP, Z, GAP, L,
-    show(i, cut) { books.forEach((b, k) => { b.want = k === i ? 1 : 0; if (cut) b.t = b.want && calm ? 1 : 0; }); },
+    show(i, cut) { books.forEach((b, k) => { b.want = k === i ? 1 : 0; if (b.want) b.pic(); if (cut) b.t = b.want && calm ? 1 : 0; }); },
     update(dt, t, hov, spot, px) {
       let on = -1; books.forEach((b, i) => { b.t = calm ? b.want : clamp(b.t + dt * (b.want ? 1 / 3.4 : -1 / 1.5)); b.lift += ((hov === i && !b.want ? 1 : 0) - b.lift) * (1 - Math.exp(-dt * 7)); pose(b, spot, i); if (b.want) on = i; });
       const k = on >= 0 ? on : hov, b = books[k]; dustM.uniforms.t.value = t; dustM.uniforms.px.value = px; dustM.uniforms.amt.value += ((on >= 0 ? part(b.t, .3, .6) * mix(1, .8, part(b.t, .9, 1)) : hov >= 0 ? .6 : 0) - dustM.uniforms.amt.value) * (1 - Math.exp(-dt * 3)); if (b) { dust.position.copy(b.o.position); if (on < 0) dust.scale.set(.32, .8, .5); else dust.scale.setScalar(1); dustM.uniforms.c.value.set(b.p.panel[2]); }

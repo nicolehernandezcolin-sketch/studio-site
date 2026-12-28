@@ -1,3 +1,12 @@
+@font-face{font-family:'Bagel Fat One';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/bagel-fat-one.woff2) format('woff2')}
+@font-face{font-family:'Bodoni Moda';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/bodoni-moda.woff2) format('woff2')}
+@font-face{font-family:'Courier Prime';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/courier-prime.woff2) format('woff2')}
+@font-face{font-family:'Courier Prime';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/courier-prime-bold.woff2) format('woff2')}
+@font-face{font-family:'Elsie Swash Caps';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/elsie-swash-caps.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/figtree.woff2) format('woff2')}
+@font-face{font-family:'Gloock';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/gloock.woff2) format('woff2')}
+@font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pinyon-script.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/unbounded.woff2) format('woff2')}
 :root{color-scheme:light;--ink:#1d0f2b;--cream:#fff4e0;--paper:#fffaf0;--gold:#ffc46b;--red:#d9432f;--pad:max(4vw,18px)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:#1a0d26}
@@ -6,6 +15,7 @@ h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;margin:0;line-height:1.06
 p{margin:0}img{display:block;max-width:100%}a{color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}#page:focus{outline:none;box-shadow:none}
 .skip{position:fixed;left:12px;top:-80px;z-index:30;background:var(--cream);padding:12px 18px;border-radius:8px}.skip:focus{top:12px}
+#still{display:none}@media(max-width:699px) and (orientation:portrait){.soon #still{display:block;position:fixed;inset:0;height:100lvh;pointer-events:none;background:url(img/still-m.webp) center/cover;transition:opacity .5s}.soon.drawn #still{opacity:0}}
 #world{position:fixed;inset:0;width:100%;height:100lvh;display:none;touch-action:pan-y}.live #world{display:block}
 .knock #world{cursor:pointer}
 #veil{position:fixed;inset:0;z-index:15;background:#1a0d26;opacity:0;pointer-events:none;transition:opacity .28s}#veil.on{opacity:1}

@@ -3,7 +3,7 @@
 {
   const $ = i => document.getElementById(i), root = document.documentElement, page = $('page'), LIB = window.LIBRARY;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!LIB) root.classList.add('flat');
+  if (!LIB) { root.classList.remove('live', 'tall'); root.classList.add('flat', 'drawn'); }
   const pic = (id, alt = '') => `<picture><source media="(max-width:700px)" srcset="img/${id}-m.webp?v=4"><img src="img/${id}-d.webp?v=4" alt="${alt}" width="1600" height="1000"></picture>`;
   const project = id => PROJECTS.find(p => p.id === id);
   const stage = i => `<h2>${STEPS[i].name}</h2><p>${STEPS[i].text}</p>`;
@@ -111,7 +111,7 @@
       draw(k); LIB?.pose(k, true); doors.classList.remove('away'); await wait(120); if (mine !== token) return; veil.classList.remove('on'); root.classList.remove('faded');
     }
     if (!first) page.focus({ preventScroll: true });
-    if (b.at !== undefined) setTimeout(() => { if (now === k && !navigator.connection?.saveData) load(k); }, LIB && !calm ? 2200 : 300); // open the site while its book is opening
+    if (b.at !== undefined) setTimeout(() => { if (now === k && !navigator.connection?.saveData) load(k); }, LIB && !calm ? touch ? 1200 : 2200 : 300); // open the site while its book is opening
   }
   const route = first => go(location.hash.slice(1) || 'home', first);
   addEventListener('hashchange', () => route());
