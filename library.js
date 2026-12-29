@@ -192,13 +192,13 @@
 
     // ── where the visitor stands ──
     const spread = new T.Vector3(0, 3.1, -1.7), v = new T.Vector3(), spot = () => ({ p: new T.Vector3(), l: new T.Vector3(), ox: 0, oy: 0 }), cur = spot(), aim = spot(), from = spot();
-    let W = 1, H = 1, tall = false, key = 'home', idx = 0, t0 = 0, ms = 0, hov = -1, mx = 0, my = 0, tx = 0, ty = 0, ease = 1, slow = 0, tick = 0, last = 0, act = location.hash === '#work' || PROJECTS.some(p => '#' + p.id === location.hash) ? makeRoom() : makeHall(), arrive = !calm && !small, later = 0, steady = 1; const faced = { home: 0, work: 0 };
+    let W = 1, H = 1, tall = false, key = 'home', idx = 0, t0 = 0, ms = 0, hov = -1, mx = 0, my = 0, tx = 0, ty = 0, ease = 1, slow = 0, tick = 0, last = 0, act = location.hash === '#work' || PROJECTS.some(p => '#' + p.id === location.hash) ? makeRoom() : makeHall(), arrive = !calm && !small, later = 0, seen = 0, steady = 1; const faced = { home: 0, work: 0 };
     const look = { y: 0, p: 0, ty: 0, tp: 0 }, off = new T.Vector3(), toff = new T.Vector3(), gaze = new T.Vector3(), upY = new T.Vector3(0, 1, 0), side = new T.Vector3(), stay = () => { look.ty = 0; look.y = Math.atan2(Math.sin(look.y), Math.cos(look.y)); look.tp = 0; toff.set(0, 0, 0); };
     const step = d => { side.copy(gaze).setY(0).normalize().multiplyScalar(d).add(toff); const p = side.clone().add(aim.p).setY(0), z = key === 'work' ? -2 : -5.2; if (p.length() > 6.9) p.setLength(6.9); p.z = Math.max(p.z, z); toff.copy(p).sub(aim.p).setY(0); still = 0; root.classList.add('moved'); };
     const dir = a => new T.Vector3(Math.sin(a), 0, -Math.cos(a)), list = () => act.userData.doors, picking = () => key === 'home' || key === 'work', project = () => PROJECTS.findIndex(p => p.id === key);
     function where() {
       const pi = project(), D = list(); aim.ox = aim.oy = 0; const half = Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
-      if (pi >= 0) { const far = tall ? 2.25 / half : clamp(3.75 / half, 4.6, 7); spread.set(0, 3.1, -1.7); aim.p.set(0, 3.1, spread.z + far); aim.l.set(0, 3.1, -IN); if (tall) aim.oy = .2; else aim.ox = -clamp((4 / (far * half * 2) < .56 ? .195 : .17), 0, .2); }
+      if (pi >= 0) { const far = tall ? 2.25 / half : clamp(3.75 / half, 4.6, 7); spread.set(0, 3.1, -1.7); aim.p.set(0, 3.1, spread.z + far); aim.l.set(0, 3.1, -IN); if (tall) aim.oy = .5 - Math.max(.3 * innerHeight, 100 + W * .3) / H; /* the open book sits just under the header, whatever Safari's bars leave */ else aim.ox = -clamp((4 / (far * half * 2) < .56 ? .195 : .17), 0, .2); }
       else if (key === 'work') { const B = room.userData.shelf5; if (tall) { const x = B.books[idx].home; aim.p.set(x, 3, B.Z + clamp(1.5 / half, 4.5, 8.5)); aim.l.set(x, 3, -IN); aim.oy = .07; } else { aim.p.set(0, 3.3, B.Z + clamp(5.9 / half, 8.4, 11.4)); aim.l.set(0, 3.7, -IN); aim.oy = .045; } }
       else if (picking()) {
         if (tall) { const a = D[idx].a, far = clamp(2.45 / half, 6, 13); aim.p.copy(dir(a)).multiplyScalar(IN - far).setY(3.5); aim.l.copy(dir(a)).multiplyScalar(IN).setY(3.7); aim.oy = .075; }
@@ -208,7 +208,7 @@
     function glide(time) { where(); from.p.copy(cur.p); from.l.copy(cur.l); from.ox = cur.ox; from.oy = cur.oy; ms = calm ? 0 : time; t0 = performance.now(); still = 0; }
     const sharp = () => small ? 1.6 : tall ? 2 : 1.75;
     function size() {
-      const w = innerWidth, h = cv.clientHeight; if (w === W && h === H) return; W = w; H = h; tall = W / H < .95; root.classList.toggle('tall', tall); cam.aspect = W / H; cam.fov = tall ? 52 : clamp(Math.atan(.6 / (W / H)) * 360 / Math.PI, 48, 62);
+      const w = innerWidth, h = cv.clientHeight; if (w === W && h === H) { if (innerHeight !== seen) { seen = innerHeight; if (tall && project() >= 0) glide(300); } return; } seen = innerHeight; W = w; H = h; tall = W / H < .95; root.classList.toggle('tall', tall); cam.aspect = W / H; cam.fov = tall ? 52 : clamp(Math.atan(.6 / (W / H)) * 360 / Math.PI, 48, 62);
       gl.setPixelRatio(Math.min(devicePixelRatio, sharp()) * ease); gl.setSize(W, H, false); glide(0);
       if (arrive) { arrive = false; if (picking()) { from.p.copy(aim.p).add(v.set(-2.8, 2.6, -2.2)); from.l.copy(aim.l).setY(12).setX(3); from.oy = 0; from.ox = aim.ox; t0 = performance.now() + 350; ms = 3800; } } // the first look is up at the glass, then down to the doors
     }

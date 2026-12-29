@@ -5,18 +5,18 @@
 // `glass` is the stained glass above it and the emblem on its cover: a picture (sun, rose, moon, star, planet) and five colors.
 // Every picture of the library is drawn in library.js, the books in books.js, the pages in site.js.
 const PROJECTS = [
-  { id: 'pixie', name: 'Pixie Clay Charms', kind: 'Shop concept', glass: ['rose', '#0f4a35', '#3fa05c', '#ffd873', '#f08a86', '#e4574c'], font: '900 1em "Elsie Swash Caps"', panel: ['#0b322c', '#fff5da', '#ffcf6b'],
+  { id: 'pixie', name: 'Pixie Clay Charms', kind: "A world I've built", glass: ['rose', '#0f4a35', '#3fa05c', '#ffd873', '#f08a86', '#e4574c'], font: '900 1em "Elsie Swash Caps"', panel: ['#0b322c', '#fff5da', '#ffcf6b'],
     text: 'A shop set inside a 3D clay forest. Wake the flowers, pick up a charm and turn it around, then string your own bracelet.',
     url: 'https://nicolehernandezcolin-sketch.github.io/pixie-clay-charms/' },
-  { id: 'flea', name: 'Black Biz Flea Market', kind: 'Event concept', glass: ['sun', '#5a2aa8', '#2f8fe8', '#ffd83d', '#ff6fb0', '#19a463'], font: '400 1em "Bagel Fat One"', panel: ['#ffe45c', '#1d1a2b', '#ff8fc4'],
+  { id: 'flea', name: 'Black Biz Flea Market', kind: "A world I've built", glass: ['sun', '#5a2aa8', '#2f8fe8', '#ffd83d', '#ff6fb0', '#19a463'], font: '400 1em "Bagel Fat One"', panel: ['#ffe45c', '#1d1a2b', '#ff8fc4'],
     text: 'A San Diego market that keeps going between market days. Meet the vendors, get tickets, then walk the booths, spin the wheel and play DJ.',
     url: 'https://nicolehernandezcolin-sketch.github.io/blackbizflea-site/' },
-  { id: 'samsara', name: 'Samsara Studio', kind: 'Agency concept', glass: ['rose', '#5a0f1e', '#d0283f', '#ffb27a', '#ff7a4d', '#f6d0c0'], font: 'italic 500 1em "Bodoni Moda"', wait: 2600, panel: ['#1a0608', '#fbeeea', '#ff8f86'],
+  { id: 'samsara', name: 'Samsara Studio', kind: "A world I've built", glass: ['rose', '#5a0f1e', '#d0283f', '#ffb27a', '#ff7a4d', '#f6d0c0'], font: 'italic 500 1em "Bodoni Moda"', wait: 2600, panel: ['#1a0608', '#fbeeea', '#ff8f86'],
     text: 'A studio that makes art for sets, museums and the body. Every page is a flower made of lips, and each one opens into a room of its own.',
     url: 'https://nicolehernandezcolin-sketch.github.io/samsara-studio/' },
   { id: 'music', name: 'Nicole Hernandez', kind: 'Live artist site', glass: ['moon', '#0f2560', '#2f5fd0', '#a9c4ff', '#5f8ff0', '#ffe9b0'], font: '400 1em "Pinyon Script"', panel: ['#fbf3e0', '#143c9c', '#c9dcff'],
     text: 'An artist site that feels like a late night by the sea. Videos play on a vintage TV with a dial that changes channels, and the contact form is a letter.',
-    url: 'https://nicolehernandez.co/', peek: .17 },
+    url: 'https://nicolehernandez.co/', peek: .12 },
   { id: 'nexus', name: 'Nexus', kind: 'Live events site', glass: ['planet', '#06251a', '#17a552', '#7dffa6', '#8a4be0', '#ffd46a'], font: '900 1em "Unbounded"', panel: ['#06110b', '#d8ffe2', '#3dff7c'],
     text: 'Home of a San Diego music, dance and film organization. Explore it planet by planet. It also sells tickets and checks guests in at the door.',
     url: 'https://nexusglobal.info' }

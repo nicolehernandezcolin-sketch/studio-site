@@ -63,7 +63,7 @@
 
   const PAGES = {
     home: { room: 'hall', html: () => `<section class="welcome"><h1>Websites people walk into</h1><p>I'm Nicole. I design and build immersive websites for businesses that want to be remembered. Pick a door.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
-    work: { name: 'Work', room: 'work', html: () => `<section class="welcome"><h1>The work</h1><p>Every book here holds a real website. Pick one and it opens.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
+    work: { name: 'Work', room: 'work', html: () => `<section class="welcome"><h1>Worlds I've built</h1><p>Every book here opens into a real website. Pick one and step in.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
     services: { name: 'What I build', room: 'read', html: () => `<section class="shelf"><h1>What I build</h1><p>Five kinds of websites, each with a real one running inside. Open a book, then click the page to step in.</p>
       <div class="tomes">${BUILDS.map((b, i) => { const p = project(b.see); return `<article class="tome" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><button type="button" class="spine" aria-expanded="false" aria-controls="tome-${i}"><img src="img/${p.id}-m.webp?v=4" alt=""><span>${b.name}</span></button>
         <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><button type="button" class="btn" data-enter="${p.id}">Step inside</button><a class="on" href="#start" data-need="${b.need}">Ask for one</a><a class="on" href="#${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
@@ -80,7 +80,7 @@
     const n = PROJECTS[(i + 1) % PROJECTS.length];
     return `<section class="card" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><div class="exit"><a href="#work" class="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>All books</a><p class="k">${p.kind}</p></div><h1 style='font:${p.font}'>${p.name}</h1><p class="t">${p.text}</p>${LIB && !touch ? '<p class="try">The site is live on the pages. Go ahead and play with it.</p>' : ''}
       <div class="flatpic">${pic(p.id, p.name + ' website')}</div>
-      <p class="acts"><button type="button" class="in" data-enter="${p.id}">Go in and look around</button><span class="turns"><a class="on" href="#${PROJECTS[(PROJECTS.indexOf(p) + PROJECTS.length - 1) % PROJECTS.length].id}">Previous</a><a class="on" href="#${n.id}">Next book</a></span></p></section>`; } });
+      <p class="acts"><button type="button" class="in" data-enter="${p.id}">Go in and look around</button><span class="turns"><a class="on" href="#${PROJECTS[(PROJECTS.indexOf(p) + PROJECTS.length - 1) % PROJECTS.length].id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></a><a class="on" href="#${n.id}"><span>Next book</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></span></p></section>`; } });
   BUILDS.forEach((b, i) => PAGES[b.id] = { name: b.name, up: 'services', room: 'read', html: () => {
     const p = project(b.see), n = BUILDS[(i + 1) % BUILDS.length];
     return book(`<h1>${b.name}</h1><p class="lead">${b.text}</p><p>${b.more}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a></p><p class="turnpage"><a href="#services">Contents</a><a href="#${n.id}">Next: ${n.name}</a></p>`,
