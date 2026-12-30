@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Book a discovery call, Nicole Hernandez web design</title>
+<meta name="description" content="Pick a time to talk about your website with Nicole Hernandez.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a0d26">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Book a discovery call">
+<meta property="og:description" content="Pick a time to talk about your website with Nicole Hernandez.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://studio.nicolehernandez.co/book">
+<meta property="og:image" content="https://studio.nicolehernandez.co/img/share/start.jpg?v=1">
+<link rel="canonical" href="https://studio.nicolehernandez.co/book">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a0d26'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Figtree;font-weight:400 600;font-display:swap;src:url(fonts/figtree.woff2) format('woff2')}
+@font-face{font-family:Gloock;font-display:swap;src:url(fonts/gloock.woff2) format('woff2')}
+:root{color-scheme:light;--ink:#1d0f2b;--cream:#fff4e0;--paper:#fffaf0;--gold:#ffc46b;--red:#a81f37}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:#1a0d26;color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif}
+.sky{position:absolute;inset:0 0 auto;height:560px;background:url(img/mail/doors.jpg) center/cover;opacity:.5;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+header{position:relative;padding:14px max(4vw,18px)}header a{font:400 24px/44px Gloock,serif;color:var(--cream);text-decoration:none}
+main{position:relative;width:min(920px,100% - 28px);margin:3vh auto 60px;background:var(--cream);border:4px solid #d79a3c;border-radius:26px;padding:clamp(24px,5vw,56px)}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(36px,6vw,58px);color:var(--red)}h2{font-size:26px;margin-bottom:14px}
+p{margin:0}.lead{font-size:19px;max-width:36em;margin:14px 0 34px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+button{font:600 17px/1.2 Figtree,sans-serif;color:var(--ink);cursor:pointer}
+.days button,.times button{min-height:48px;border:2px solid #d9c49a;border-radius:12px;background:var(--paper);padding:10px 8px}
+.days button b{display:block;font:400 25px/1.1 Gloock,serif}
+.days button:hover,.times button:hover{border-color:var(--ink)}
+[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--cream)!important}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-bottom:12px}
+.small{font-size:15px;color:#5a4a63}
+form{margin-top:38px;padding-top:32px;border-top:2px solid #d9c49a}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+label{display:block;font-weight:600;margin:0 0 6px}
+input,textarea{width:100%;font:17px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--paper);border:2px solid #b9a179;border-radius:10px;padding:12px 14px}textarea{min-height:110px;resize:vertical;margin-bottom:18px}
+.go{border:0;border-radius:10px;background:var(--gold);min-height:54px;padding:0 30px;font-size:18px}.go:hover{background:#ffd48f}.go:disabled{opacity:.55;cursor:default}
+.trap{position:absolute;left:-9999px}
+#say{margin-top:14px;font-weight:600;color:var(--red)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+a{color:inherit}[hidden]{display:none!important}
+@media(max-width:700px){.grid,.pair{grid-template-columns:minmax(0,1fr)}.grid{gap:30px}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<header><a href="/">Nicole Hernandez</a></header>
+<main id="main">
+  <h1>Book your discovery call</h1>
+  <p class="lead">Tell me what you're dreaming up, and we'll find the world that fits it. Pick a time that suits you.</p>
+  <p id="wait" role="status">Finding open times…</p>
+  <div id="pick" hidden>
+    <div class="grid">
+      <section aria-labelledby="hd"><h2 id="hd">Pick a day</h2><div class="days" id="days"></div></section>
+      <section aria-labelledby="ht"><h2 id="ht">Pick a time</h2><div class="times" id="times"></div><p class="small" id="zone"></p></section>
+    </div>
+    <form id="form" novalidate>
+      <h2 id="chosen" aria-live="polite">Your details</h2>
+      <div class="pair">
+        <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="80" required></div>
+        <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+      </div>
+      <div style="margin-top:18px"><label for="note">Anything you'd like me to know first? (optional)</label><textarea id="note" name="note" maxlength="2000"></textarea></div>
+      <div class="trap" aria-hidden="true"><label for="fax">Fax</label><input id="fax" name="company_fax" tabindex="-1" autocomplete="off"></div>
+      <button class="go" id="go">Book this call</button>
+      <p id="say" role="alert"></p>
+    </form>
+  </div>
+  <p class="small" id="foot" style="margin-top:26px">Prefer to write? <a href="mailto:inquiries@nicolehernandez.co">inquiries@nicolehernandez.co</a></p>
+</main>
+<script>
+const API = 'https://urzzppzbcpusosxzmgsw.supabase.co/functions/v1/discovery-call', $ = i => document.getElementById(i);
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Los_Angeles';
+const f = (t, o) => new Intl.DateTimeFormat('en-US', { timeZone: zone, ...o }).format(new Date(t));
+const full = t => f(t, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+let days = new Map(), day, time, minutes = 30;
+const button = (html, on, click) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.setAttribute('aria-pressed', on); b.onclick = click; return b; };
+function draw() {
+  $('days').replaceChildren(...[...days.keys()].map(k => { const t = days.get(k)[0]; return button(`${f(t, { weekday: 'short' })}<b>${f(t, { day: 'numeric' })}</b>${f(t, { month: 'short' })}`, k === day, () => { day = k; time = null; draw(); }); }));
+  $('times').replaceChildren(...days.get(day).map(t => button(f(t, { hour: 'numeric', minute: '2-digit' }), t === time, () => { time = t; draw(); })));
+  $('chosen').textContent = time ? full(time) : 'Your details';
+}
+async function load() {
+  try {
+    const r = await (await fetch(API)).json(); if (!r.ok) throw 0;
+    minutes = r.minutes; days = new Map(); time = null;
+    for (const t of r.times) { const k = f(t, { year: 'numeric', month: '2-digit', day: '2-digit' }); days.set(k, [...(days.get(k) || []), t]); }
+    if (!days.size) { $('pick').hidden = true; $('wait').hidden = false; $('wait').textContent = 'No times are open right now. Write to me below and we\'ll find one together.'; return; }
+    if (!days.has(day)) day = days.keys().next().value;
+    $('zone').textContent = `Times are in your time zone, ${zone.replace(/_/g, ' ')}. The call takes about ${minutes} minutes.`;
+    $('wait').hidden = true; $('pick').hidden = false; draw();
+  } catch { $('wait').textContent = 'The calendar didn\'t load. Please try again, or write to me below.'; }
+}
+$('form').onsubmit = async e => {
+  e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), say = t => $('say').textContent = t; say('');
+  if (!time) return say('Pick a day and a time first.');
+  if (!d.name.trim()) { say('Please add your name.'); return $('name').focus(); }
+  if (!$('email').checkValidity()) { say('Please check your email address.'); return $('email').focus(); }
+  $('go').disabled = true; $('go').textContent = 'Booking…';
+  let r; try { r = await (await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, time, zone }) })).json(); } catch { r = {}; }
+  $('go').disabled = false; $('go').textContent = 'Book this call';
+  if (r.ok) {
+    $('pick').hidden = true; document.querySelector('h1').textContent = 'Your call is booked';
+    const p = document.querySelector('.lead'); p.textContent = `${full(time)}. A confirmation is on its way to ${d.email.trim()}, with a file for your calendar.`; p.tabIndex = -1; p.focus(); scrollTo(0, 0); return;
+  }
+  if (r.error === 'taken') { await load(); return say('Someone just took that time. Please pick another.'); }
+  say(r.error === 'already' ? 'You already have a call booked. Reply to your confirmation email to change it.' : 'That didn\'t go through. Please try again, or write to inquiries@nicolehernandez.co.');
+};
+load();
+</script>
+</body>
+</html>
