@@ -192,7 +192,7 @@
 
     // ── where the visitor stands ──
     const spread = new T.Vector3(0, 3.1, -1.7), v = new T.Vector3(), spot = () => ({ p: new T.Vector3(), l: new T.Vector3(), ox: 0, oy: 0 }), cur = spot(), aim = spot(), from = spot();
-    let W = 1, H = 1, tall = false, key = 'home', idx = 0, t0 = 0, ms = 0, hov = -1, mx = 0, my = 0, tx = 0, ty = 0, ease = 1, slow = 0, tick = 0, last = 0, act = location.hash === '#work' || PROJECTS.some(p => '#' + p.id === location.hash) ? makeRoom() : makeHall(), arrive = !calm && !small, later = 0, seen = 0, steady = 1; const faced = { home: 0, work: 0 };
+    let W = 1, H = 1, tall = false, key = 'home', idx = 0, t0 = 0, ms = 0, hov = -1, mx = 0, my = 0, tx = 0, ty = 0, ease = 1, slow = 0, tick = 0, last = 0, act = PAGE === 'work' || PROJECTS.some(p => p.id === PAGE) ? makeRoom() : makeHall(), arrive = !calm && !small, later = 0, seen = 0, steady = 1; const faced = { home: 0, work: 0 };
     const look = { y: 0, p: 0, ty: 0, tp: 0 }, off = new T.Vector3(), toff = new T.Vector3(), gaze = new T.Vector3(), upY = new T.Vector3(0, 1, 0), side = new T.Vector3(), stay = () => { look.ty = 0; look.y = Math.atan2(Math.sin(look.y), Math.cos(look.y)); look.tp = 0; toff.set(0, 0, 0); };
     const step = d => { side.copy(gaze).setY(0).normalize().multiplyScalar(d).add(toff); const p = side.clone().add(aim.p).setY(0), z = key === 'work' ? -2 : -5.2; if (p.length() > 6.9) p.setLength(6.9); p.z = Math.max(p.z, z); toff.copy(p).sub(aim.p).setY(0); still = 0; root.classList.add('moved'); };
     const dir = a => new T.Vector3(Math.sin(a), 0, -Math.cos(a)), list = () => act.userData.doors, picking = () => key === 'home' || key === 'work', project = () => PROJECTS.findIndex(p => p.id === key);

@@ -58,7 +58,7 @@
     const draw = () => { const m = pick('imagery'), c = pick('colors'), g = LIB.glass(m[0], c.slice(1)); pane.setAttribute('aria-label', `A stained glass window: ${m[1]}, in ${c[0]} colors`); light(pane, g); };
     page.querySelectorAll('.look input').forEach(i => i.onchange = draw); draw();
     const own = $('own'), told = /^What draws me in:.*\n*/; own.value = (draft.visuals || '').replace(told, ''); let chose = told.test(draft.visuals || ''); page.querySelector('.look').addEventListener('change', e => { if (e.target.type === 'radio') chose = true; }); own.oninput = () => { draft.visuals = own.value; };
-    $('keep-look').onclick = () => { draft.visuals = [(chose || !own.value.trim()) && `What draws me in: ${pick('imagery')[1].toLowerCase()} imagery, ${pick('colors')[0].toLowerCase()} colors.`, own.value.trim()].filter(Boolean).join('\n'); location.hash = 'start'; };
+    $('keep-look').onclick = () => { draft.visuals = [(chose || !own.value.trim()) && `What draws me in: ${pick('imagery')[1].toLowerCase()} imagery, ${pick('colors')[0].toLowerCase()} colors.`, own.value.trim()].filter(Boolean).join('\n'); nav('start'); };
   }
 
   const PAGES = {
@@ -66,24 +66,24 @@
     work: { name: 'Work', room: 'work', html: () => `<section class="welcome"><h1>Worlds I've built</h1><p>Every book here opens into a real website. Pick one and step in.</p><p class="hint">Drag to look around, scroll to walk</p></section>` },
     services: { name: 'What I build', room: 'read', html: () => `<section class="shelf"><h1>What I build</h1><p>Five kinds of websites, each with a real one running inside. Open a book, then click the page to step in.</p>
       <div class="tomes">${BUILDS.map((b, i) => { const p = project(b.see); return `<article class="tome" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><button type="button" class="spine" aria-expanded="false" aria-controls="tome-${i}"><img src="img/${p.id}-m.webp?v=4" alt=""><span>${b.name}</span></button>
-        <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><button type="button" class="btn" data-enter="${p.id}">Step inside</button><a class="on" href="#start" data-need="${b.need}">Ask for one</a><a class="on" href="#${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
+        <div class="spread" id="tome-${i}">${live(p.id)}<div class="about"><h2>${b.name}</h2><p>${b.text}</p><p class="acts"><button type="button" class="btn" data-enter="${p.id}">Step inside</button><a class="on" href="/start" data-need="${b.need}">Ask for one</a><a class="on" href="/${b.id}">Read more</a></p></div></div></article>`; }).join('')}</div></section>` },
     process: { name: 'How it goes', room: 'read', html: () => `<div class="flow">${book(
       `<h1>How it goes</h1>${stage(0)}<div class="mini lib" aria-hidden="true"><b>The First Page</b><i class="hole"></i><p>Your name</p><p>Your business</p><p>Your ideas</p></div>`, `${stage(1)}<dl class="talk">${TALK.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>`, 'steps')}
       ${LIB ? `<section class="book look"><div class="leaf l"><h2>What draws you in?</h2><p>On the call we talk about the colors and imagery that inspire you. Try a few here and watch the window change.</p>
         ${[['imagery', 'Imagery'], ['colors', 'Colors']].map(([k, n]) => `<fieldset><legend>${n}</legend>${LOOKS[k].map((o, i) => `<label class="pick"><input type="radio" name="${k}" value="${i}"${i === 1 ? ' checked' : ''}>${k === 'colors' ? `<i>${o.slice(2, 6).map(c => `<b style="background:${c}"></b>`).join('')}</i>` : ''}<span>${k === 'colors' ? o[0] : o[1]}</span></label>`).join('')}</fieldset>`).join('')}
         <div class="own"><label for="own">Or describe the visuals you're drawn to</label><textarea id="own" rows="3" maxlength="1100" aria-describedby="own-tip"></textarea><p id="own-tip" class="tip">Colors, places, art, films, textures, or links to websites you love.</p></div>
         <p class="acts"><button type="button" class="btn" id="keep-look">Add this to my first page</button></p></div><div class="leaf r"><div class="pane" id="pane" role="img"></div></div></section>` : ''}
-      ${book(stage(2) + stage(3), `${stage(4)}<p class="acts"><a class="btn" href="#start">Start a project</a></p>`, 'steps last')}</div>` },
+      ${book(stage(2) + stage(3), `${stage(4)}<p class="acts"><a class="btn" href="/start">Start a project</a></p>`, 'steps last')}</div>` },
     start: { name: 'Start a project', room: 'read', html: () => $('t-start').innerHTML }
   };
   PROJECTS.forEach((p, i) => PAGES[p.id] = { name: p.name, up: 'work', room: 'work', at: i, html: () => {
     const n = PROJECTS[(i + 1) % PROJECTS.length];
-    return `<section class="card" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><div class="exit"><a href="#work" class="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>All books</a><p class="k">${p.kind}</p></div><h1 style='font:${p.font}'>${p.name}</h1><p class="t">${p.text}</p>${LIB && !touch ? '<p class="try">The site is live on the pages. Go ahead and play with it.</p>' : ''}
+    return `<section class="card" style="--c:${p.panel[0]};--f:${p.panel[1]};--a:${p.panel[2]}"><div class="exit"><a href="/work" class="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>All books</a><p class="k">${p.kind}</p></div><h1 style='font:${p.font}'>${p.name}</h1><p class="t">${p.text}</p>${LIB && !touch ? '<p class="try">The site is live on the pages. Go ahead and play with it.</p>' : ''}
       <div class="flatpic">${pic(p.id, p.name + ' website')}</div>
-      <p class="acts"><button type="button" class="in" data-enter="${p.id}">Go in and look around</button><span class="turns"><a class="on" href="#${PROJECTS[(PROJECTS.indexOf(p) + PROJECTS.length - 1) % PROJECTS.length].id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></a><a class="on" href="#${n.id}"><span>Next book</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></span></p></section>`; } });
+      <p class="acts"><button type="button" class="in" data-enter="${p.id}">Go in and look around</button><span class="turns"><a class="on" href="/${PROJECTS[(PROJECTS.indexOf(p) + PROJECTS.length - 1) % PROJECTS.length].id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Previous</span></a><a class="on" href="/${n.id}"><span>Next book</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></span></p></section>`; } });
   BUILDS.forEach((b, i) => PAGES[b.id] = { name: b.name, up: 'services', room: 'read', html: () => {
     const p = project(b.see), n = BUILDS[(i + 1) % BUILDS.length];
-    return book(`<h1>${b.name}</h1><p class="lead">${b.text}</p><p>${b.more}</p><p class="acts"><a class="btn" href="#start" data-need="${b.need}">Ask for one</a></p><p class="turnpage"><a href="#services">Contents</a><a href="#${n.id}">Next: ${n.name}</a></p>`,
+    return book(`<h1>${b.name}</h1><p class="lead">${b.text}</p><p>${b.more}</p><p class="acts"><a class="btn" href="/start" data-need="${b.need}">Ask for one</a></p><p class="turnpage"><a href="/services">Contents</a><a href="/${n.id}">Next: ${n.name}</a></p>`,
       `${live(p.id)}<p class="acts"><button type="button" class="btn" data-enter="${p.id}">Step inside ${p.name}</button></p>`, 'one'); } });
 
   // ── moving between pages: a short glide inside one room, a fade between rooms. Never a trip through everything. ──
@@ -94,9 +94,9 @@
     page.innerHTML = p.html(); page.className = 'r-' + p.room; scrollTo(0, 0);
     root.dataset.room = p.room; root.classList.toggle('pick', !!list.length);
     document.title = (p.name ? p.name + ', ' : '') + 'Nicole Hernandez web design';
-    $('trail').innerHTML = k === 'home' ? '' : `<a href="#home">Library</a>${up ? `<a href="#${p.up}">${up.name}</a>` : ''}<span aria-current="page">${p.name}</span>`;
-    document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('data-on', [k, p.up].includes(a.hash.slice(1))));
-    doors.innerHTML = list.map(d => `<a href="#${d.id}">${LIB || list === HALL ? '' : `<img src="img/${d.id}-m.webp?v=4" alt="">`}<span>${d.name}</span></a>`).join('');
+    $('trail').innerHTML = k === 'home' ? '' : `<a href="/">Library</a>${up ? `<a href="/${p.up}">${up.name}</a>` : ''}<span aria-current="page">${p.name}</span>`;
+    document.querySelectorAll('#nav a').forEach(a => a.toggleAttribute('data-on', [k, p.up].includes(idOf(a.pathname))));
+    doors.innerHTML = list.map(d => `<a href="/${d.id}">${LIB || list === HALL ? '' : `<img src="img/${d.id}-m.webp?v=4" alt="">`}<span>${d.name}</span></a>`).join('');
     if (k === 'start') wire();
     wireLive(); if ($('pane')) wireLook();
   }
@@ -113,15 +113,18 @@
     if (!first) page.focus({ preventScroll: true });
     if (b.at !== undefined) setTimeout(() => { if (now === k && !navigator.connection?.saveData) load(k); }, LIB && !calm ? touch ? 1200 : 2200 : 300); // open the site while its book is opening
   }
-  const route = first => go(location.hash.slice(1) || 'home', first);
-  addEventListener('hashchange', () => route());
+  // every page has its own address, like /start, that can be sent by itself. Old links with a # still open and are tidied up.
+  const idOf = path => path.replace(/^\/|(index)?\.html$|\/$/g, '') || 'home', nav = k => { if (!PAGES[k] || k === now) return menu(false); history.pushState(null, '', k === 'home' ? '/' : '/' + k); go(k); };
+  const route = first => { const h = location.hash.slice(1); if (h && PAGES[h]) history.replaceState(null, '', h === 'home' ? '/' : '/' + h); go(idOf(location.pathname), first); };
+  addEventListener('popstate', () => route());
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="/"]'); if (!a || a.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); nav(idOf(a.pathname)); });
   document.addEventListener('click', e => { const a = e.target.closest('[data-need]'), b = e.target.closest('[data-enter]'); if (a) need = a.dataset.need; if (b) enter(b.dataset.enter); });
   const menu = on => { root.classList.toggle('menu', on); $('menu').setAttribute('aria-expanded', on); $('menu').textContent = on ? 'Close' : 'Menu'; };
   $('menu').onclick = () => menu(!root.classList.contains('menu'));
 
   if (LIB) {
     LIB.onframe = (spots, i, n) => { spots.forEach((s, k) => { const a = doors.children[k]; if (a) { a.style.transform = `translate(${s.x}px,${s.y}px) translate(-50%,-50%)`; a.style.width = s.w + 'px'; a.classList.toggle('off', !s.on); } }); const t = `${i + 1} of ${n}`; if ($('count').textContent !== t) $('count').textContent = t; };
-    LIB.onpick = i => { const d = doorsOf(now)[i]; if (d) location.hash = d.id; else if (PAGES[now].at === i) enter(now); else if (PAGES[now].at !== undefined) location.hash = PROJECTS[i].id; };
+    LIB.onpick = i => { const d = doorsOf(now)[i]; if (d) nav(d.id); else if (PAGES[now].at === i) enter(now); else if (PAGES[now].at !== undefined) nav(PROJECTS[i].id); };
     $('prev').onclick = () => LIB.turn(-1); $('next').onclick = () => LIB.turn(1);
     addEventListener('keydown', e => { if (!doorsOf(now).length) return; if (e.key === 'ArrowLeft') LIB.turn(-1); if (e.key === 'ArrowRight') LIB.turn(1); });
     const nth = e => [...doors.children].indexOf(e.target.closest('a'));
@@ -150,8 +153,8 @@
   function leave() { visit.classList.remove('open'); visit.inert = true; rest.forEach(e => e.inert = false); root.classList.remove('inside'); page.classList.remove('away'); LIB?.pose(now); if (loaded !== now) { loaded = ''; win.replaceChildren(); if (!touch) wake(page.querySelector('.tome.open .live-site, .one .live-site')); } back?.focus?.({ preventScroll: true }); }
   const shut = () => { if (!visit.classList.contains('open')) return; leave(); if (history.state?.visit) history.back(); };
   addEventListener('popstate', () => { if (visit.classList.contains('open') && !history.state?.visit) leave(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { if (visit.classList.contains('open')) shut(); else if (root.classList.contains('menu')) menu(false); else if (PROJECTS.some(p => p.id === now)) location.hash = 'work'; } });
-  $('visit-back').onclick = shut; $('visit-like').onclick = () => { shut(); setTimeout(() => location.hash = 'start', 80); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') { if (visit.classList.contains('open')) shut(); else if (root.classList.contains('menu')) menu(false); else if (PROJECTS.some(p => p.id === now)) nav('work'); } });
+  $('visit-back').onclick = shut; $('visit-like').onclick = () => { shut(); setTimeout(() => nav('start'), 80); };
   if (history.state?.visit) history.replaceState(null, '');
 
   // ── the inquiry form is The First Page; sending it gives the visitor a stamped Muse Card ──

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><!-- made by pages.js from index.html: change that one -->
+<head>
+<meta charset="utf-8">
+<title>Markets and communities, Nicole Hernandez web design</title>
+<meta name="claude:search" content="A web design portfolio set in a grand 3D library with stained glass windows and a glass dome. Four doors lead to separate pages: work, services, process and an inquiry form. Each project is a large book that comes off its stand, opens and flips its pages to show the real website.">
+<meta name="description" content="A place people come back to between the big days.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a0d26">
+<meta property="og:title" content="Markets and communities">
+<meta property="og:description" content="A place people come back to between the big days.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://studio.nicolehernandez.co/markets">
+<meta property="og:image" content="https://studio.nicolehernandez.co/img/share/markets.jpg?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://studio.nicolehernandez.co/markets">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a0d26'/%3E%3Cpath d='M9 27V14a7 7 0 0 1 14 0v13z' fill='%23ffc845'/%3E%3Ccircle cx='19.500' cy='19' r='1.300' fill='%232b0713'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="preload" href="projects.js?v=21" as="script"><link rel="preload" href="three.min.js" as="script"><link rel="preload" href="books.js?v=21" as="script"><link rel="preload" href="library.js?v=21" as="script"><link rel="preload" href="site.js?v=21" as="script">
+</head>
+<body>
+<a class="skip" href="/start">Skip to the inquiry form</a>
+<canvas id="world" aria-hidden="true"></canvas>
+<div id="still" aria-hidden="true"></div>
+
+<header>
+  <a class="me" href="/">Nicole Hernandez</a>
+  <button type="button" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="/work">Work</a><a href="/services">What I build</a><a href="/process">How it goes</a><a class="go" href="/start">Start a project</a></nav>
+</header>
+<nav id="trail" aria-label="You are here"></nav>
+<nav id="doors" aria-label="Choose one"></nav>
+<div id="turn"><button type="button" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="count" aria-live="polite"></span><button type="button" id="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<main id="page" tabindex="-1"></main>
+<script>
+// the home page shows at once: a picture of the library and the greeting, until the real thing has been built
+const PAGE = location.hash.slice(1) || location.pathname.replace(/^\/|(index)?\.html$|\/$/g, '') || 'home'; // which page this address is
+if (PAGE === 'home') { document.documentElement.classList.add('live', 'soon'); document.documentElement.classList.toggle('tall', innerWidth / innerHeight < .95); document.getElementById('page').innerHTML = '<section class="welcome"><h1>Websites people walk into</h1><p>I\'m Nicole. I design and build immersive websites for businesses that want to be remembered. Pick a door.</p></section>'; }
+</script>
+
+<div id="visit" role="dialog" aria-modal="true" aria-labelledby="visit-name" inert>
+  <div class="bar"><button type="button" id="visit-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>Back to the book</button><b id="visit-name"></b><span><a id="visit-out" target="_blank" rel="noopener">New tab</a><button type="button" id="visit-like">I want one like this</button></span></div>
+  <div id="win"></div>
+</div>
+<div id="veil" aria-hidden="true"></div>
+
+<template id="t-start">
+  <section class="desk">
+    <div class="crown" aria-hidden="true"><div class="pane"></div></div>
+    <form id="form" class="lib" novalidate aria-labelledby="ask">
+      <div class="top"><p>The studio of Nicole Hernandez</p><h1 id="ask">The First Page</h1></div>
+      <p class="intro">Every world I build starts with a first page. Write yours, and I'll read it myself and write back.</p>
+      <div class="pair">
+        <div class="field"><label for="who">Your name</label><input id="who" name="name" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label for="biz">Business name</label><input id="biz" name="business" autocomplete="organization" maxlength="60" required></div>
+      </div>
+      <div class="field"><label for="mail">Email</label><input id="mail" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+      <div class="field"><label for="need">What are we dreaming up?</label>
+        <select id="need" name="need"><option>A new immersive website</option><option>A redesign of my current site</option><option>An online shop</option><option>An event or ticketing site</option><option>A launch page</option><option>Not sure yet</option></select></div>
+      <div class="field"><label for="vis">Describe the visuals you're drawn to</label><textarea id="vis" name="visuals" rows="3" maxlength="1200" aria-describedby="vis-tip"></textarea><p id="vis-tip" class="tip">Colors, places, art, films, textures, or links to websites you love. Skip it if you're not sure yet.</p></div>
+      <div class="field"><label for="msg">Your ideas, and how you want people to feel</label><textarea id="msg" name="message" rows="4" maxlength="2600" required></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="fax">Leave this empty</label><input id="fax" name="company_fax" tabindex="-1" autocomplete="off"></div>
+      <div class="foot"><p class="date"><span>Date</span><b data-k="today"></b></p><button class="btn" id="send">Send my first page</button></div>
+      <p id="status" role="status"></p>
+      <div id="plan-b" hidden><a class="btn" id="mailto" href="mailto:inquiries@nicolehernandez.co">Open it in my email</a><button type="button" class="btn line" id="copy">Copy message</button></div>
+      <p class="direct">Or write to <a href="mailto:inquiries@nicolehernandez.co">inquiries@nicolehernandez.co</a></p>
+    </form>
+  </section>
+</template>
+<template id="t-member">
+  <section class="desk">
+    <div class="card-up"><div class="crown" aria-hidden="true"><div class="pane"></div></div>
+    <div class="lib member">
+      <div class="top"><p>The studio of Nicole Hernandez</p><h1>Muse Card</h1></div>
+      <dl><div><dt>Name</dt><dd data-k="name"></dd></div><div><dt>Business</dt><dd data-k="business"></dd></div><div><dt>Dreaming up</dt><dd data-k="need"></dd></div><div><dt>Date</dt><dd data-k="date"></dd></div></dl>
+      <p class="no" data-k="no"></p><p class="stamp" aria-hidden="true"><b>Received</b><span data-k="stamp"></span></p>
+    </div></div>
+    <div class="after"><h2 data-k="hi"></h2><p>It's in my inbox, and this Muse Card is yours to keep. A copy is on its way to <b data-k="mail"></b>, and I'll write back to you there.</p><p class="acts"><a class="btn" href="/process">See what happens next</a><a class="on" href="/work">Browse the books</a></p></div>
+  </section>
+</template>
+<noscript><p style="color:#fff;padding:120px 24px">This site needs JavaScript. Write to inquiries@nicolehernandez.co and I'll get back to you.</p></noscript>
+<script>
+{ let on = false; const go = () => { if (on) return; on = true; for (const src of ['projects.js?v=21', 'three.min.js', 'books.js?v=21', 'library.js?v=21', 'site.js?v=21']) { const s = document.createElement('script'); s.src = src; s.async = false; document.body.append(s); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 400); } // after the first picture is on screen
+</script>
+</body>
+</html>

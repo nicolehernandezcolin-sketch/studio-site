@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Nicole Hernandez web design</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#1a0d26;color:#fff4e0;font:18px/1.5 system-ui,sans-serif;padding:20vh 24px;text-align:center}a{color:#ffc46b}</style>
+<p>That page isn't in the library. <a href="/">Come in the front door</a></p>
+<script>
+// a slash at the end or capital letters still find the right page
+{ const p = location.pathname.replace(/\/+$/, '').toLowerCase(); if (p && p !== location.pathname) location.replace(p + location.search); }
+</script></html>
