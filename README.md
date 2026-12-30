@@ -14,4 +14,4 @@ A 3D library. Four stained glass doors lead to separate pages, and each project 
 
 Live at https://studio.nicolehernandez.co through GitHub Pages (Settings > Pages > Deploy from a branch > main). `CNAME` holds the address.
 
-`book.html` is the discovery call calendar (`/book`). It isn't in the menu; it's sent by link. Times come from `supabase/functions/discovery-call` (same Supabase project and Resend key). Hours, call length, notice and days off are in the table `call_settings`; bookings are in `calls`.
+`book.html` is the discovery call calendar (`/book`). It isn't in the menu; it's sent by link. Times come from `supabase/functions/discovery-call` (same Supabase project and Resend key). Hours, call length, notice and days off are in the table `call_settings`; bookings are in `calls`. `call_settings.meeting_url` is the Teams link each guest gets when they book.

@@ -39,6 +39,8 @@ form{margin-top:38px;padding-top:32px;border-top:2px solid #d9c49a}
 label{display:block;font-weight:600;margin:0 0 6px}
 input,textarea{width:100%;font:17px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--paper);border:2px solid #b9a179;border-radius:10px;padding:12px 14px}textarea{min-height:110px;resize:vertical;margin-bottom:18px}
 .go{border:0;border-radius:10px;background:var(--gold);min-height:54px;padding:0 30px;font-size:18px}.go:hover{background:#ffd48f}.go:disabled{opacity:.55;cursor:default}
+.join{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;color:var(--ink)}
+.cals{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}.cals a{min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border:2px solid #d79a3c;border-radius:10px;font-weight:600;text-decoration:none}.cals a:hover{border-color:var(--ink)}
 .trap{position:absolute;left:-9999px}
 #say{margin-top:14px;font-weight:600;color:var(--red)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
@@ -105,7 +107,11 @@ $('form').onsubmit = async e => {
   $('go').disabled = false; $('go').textContent = 'Book this call';
   if (r.ok) {
     $('pick').hidden = true; document.querySelector('h1').textContent = 'Your call is booked';
-    const p = document.querySelector('.lead'); p.textContent = `${full(time)}. A confirmation is on its way to ${d.email.trim()}, with a file for your calendar.`; p.tabIndex = -1; p.focus(); scrollTo(0, 0); return;
+    const p = document.querySelector('.lead'); p.textContent = `${full(time)}. A confirmation is on its way to ${d.email.trim()}, with ${r.link ? 'your Teams link and ' : ''}a file for your calendar.`;
+    const el = (tag, cls, text, href) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; if (href) { n.href = href; n.target = '_blank'; n.rel = 'noopener'; } return n; }, more = [];
+    if (r.link) { const n = el('p', 'small', 'This button is for the day of the call. I\'ll let you in from the lobby.'); n.style.marginTop = '12px'; more.push(el('a', 'go join', 'Join on Teams', r.link), n); }
+    if (r.calendars) { const h = el('h2', '', 'Add it to your calendar'), c = el('div', 'cals', ''); h.style.margin = '30px 0 0'; c.append(...r.calendars.map(([n, u]) => el('a', '', n, u))); more.push(h, c); }
+    p.after(...more); p.tabIndex = -1; p.focus(); scrollTo(0, 0); return;
   }
   if (r.error === 'taken') { await load(); return say('Someone just took that time. Please pick another.'); }
   say(r.error === 'already' ? 'You already have a call booked. Reply to your confirmation email to change it.' : 'That didn\'t go through. Please try again, or write to inquiries@nicolehernandez.co.');
