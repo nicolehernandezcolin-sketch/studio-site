@@ -107,9 +107,9 @@ $('form').onsubmit = async e => {
   $('go').disabled = false; $('go').textContent = 'Book this call';
   if (r.ok) {
     $('pick').hidden = true; document.querySelector('h1').textContent = 'Your call is booked';
-    const p = document.querySelector('.lead'); p.textContent = `${full(time)}. A confirmation is on its way to ${d.email.trim()}, with ${r.link ? 'your Teams link and ' : ''}a file for your calendar.`;
+    const p = document.querySelector('.lead'); p.textContent = `${full(time)}. A confirmation is on its way to ${d.email.trim()}, with ${r.link ? 'your Google Meet link and ' : ''}a file for your calendar.`;
     const el = (tag, cls, text, href) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; if (href) { n.href = href; n.target = '_blank'; n.rel = 'noopener'; } return n; }, more = [];
-    if (r.link) { const n = el('p', 'small', 'This button is for the day of the call. I\'ll let you in from the lobby.'); n.style.marginTop = '12px'; more.push(el('a', 'go join', 'Join on Teams', r.link), n); }
+    if (r.link) { const n = el('p', 'small', 'This button is for the day of the call. If it asks you to wait, I\'ll let you in.'); n.style.marginTop = '12px'; more.push(el('a', 'go join', 'Join on Google Meet', r.link), n); }
     if (r.calendars) { const h = el('h2', '', 'Add it to your calendar'), c = el('div', 'cals', ''); h.style.margin = '30px 0 0'; c.append(...r.calendars.map(([n, u]) => el('a', '', n, u))); more.push(h, c); }
     p.after(...more); p.tabIndex = -1; p.focus(); scrollTo(0, 0); return;
   }
